@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nessie Graph Explorer — Documentation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600&family=Syne:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- Header -->
+  <header id="header">
+    <button id="menu-toggle" aria-label="Menu">☰</button>
+    <a class="header-logo" href="index.html">
+      <svg width="18" height="18" viewBox="0 0 22 22" fill="none">
+        <circle cx="11" cy="11" r="3" fill="#00d9ff"/>
+        <circle cx="4" cy="4" r="2" stroke="#00d9ff" stroke-width="1.2"/>
+        <circle cx="18" cy="4" r="2" stroke="#00d9ff" stroke-width="1.2"/>
+        <circle cx="4" cy="18" r="2" stroke="#3ddc84" stroke-width="1.2"/>
+        <circle cx="18" cy="18" r="2" stroke="#3ddc84" stroke-width="1.2"/>
+        <line x1="11" y1="8" x2="5.4" y2="5.4" stroke="#00d9ff" stroke-width="1" opacity=".5"/>
+        <line x1="11" y1="8" x2="16.6" y2="5.4" stroke="#00d9ff" stroke-width="1" opacity=".5"/>
+        <line x1="11" y1="14" x2="5.4" y2="16.6" stroke="#3ddc84" stroke-width="1" opacity=".5"/>
+        <line x1="11" y1="14" x2="16.6" y2="16.6" stroke="#3ddc84" stroke-width="1" opacity=".5"/>
+      </svg>
+      <span class="header-logo-name">Nessie<em>Graph</em></span>
+    </a>
+    <span class="header-badge">Docs</span>
+    <span class="header-spacer"></span>
+    <nav class="header-links">
+      <a class="header-link" href="https://github.com/Nessie-org" target="_blank">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>
+        GitHub
+      </a>
+    </nav>
+  </header>
+
+  <div id="layout">
+    <!-- Sidebar -->
+    <nav id="sidebar">
+      <div class="nav-section">
+        <div class="nav-section-label">Getting Started</div>
+        <a class="nav-item active" href="index.html"><span class="nav-icon">⬡</span> Overview</a>
+        <a class="nav-item" href="quickstart.html"><span class="nav-icon">▶</span> Quick Start</a>
+        <a class="nav-item" href="cli.html"><span class="nav-icon">$</span> CLI Reference</a>
+      </div>
+      <div class="nav-divider"></div>
+      <div class="nav-section">
+        <div class="nav-section-label">Architecture</div>
+        <a class="nav-item" href="architecture.html"><span class="nav-icon">◈</span> System Architecture</a>
+        <a class="nav-item" href="actions.html"><span class="nav-icon">→</span> Actions</a>
+      </div>
+      <div class="nav-divider"></div>
+      <div class="nav-section">
+        <div class="nav-section-label">Plugin Development</div>
+        <a class="nav-item" href="plugins.html"><span class="nav-icon">⬡</span> Plugin Overview</a>
+        <a class="nav-item" href="create-visualizer.html"><span class="nav-icon">◐</span> Create a Visualizer</a>
+        <a class="nav-item" href="create-datasource.html"><span class="nav-icon">⊞</span> Create a Datasource</a>
+      </div>
+      <div class="nav-divider"></div>
+      <div class="nav-section">
+        <div class="nav-section-label">Reference</div>
+        <a class="nav-item" href="api-reference.html"><span class="nav-icon">◎</span> API Reference</a>
+      </div>
+      <div class="nav-divider"></div>
+      <div class="nav-section">
+        <div class="nav-section-label">Repositories</div>
+        <a class="nav-item" href="https://github.com/Nessie-org/nessie-api" target="_blank"><span class="nav-icon">↗</span> nessie-api</a>
+        <a class="nav-item" href="https://github.com/Nessie-org/Nessie" target="_blank"><span class="nav-icon">↗</span> nessie-platform</a>
+        <a class="nav-item" href="https://github.com/Nessie-org" target="_blank"><span class="nav-icon">↗</span> All Repos</a>
+      </div>
+    </nav>
+
+    <!-- Main content -->
+    <main id="content">
+      <div class="page">
+
+        <div class="hero">
+          <div class="hero-eyebrow">🐉 Nessie Org — Open Source</div>
+          <h1>Nessie Graph Explorer<br>Documentation</h1>
+          <p class="hero-sub">
+            A modular, plugin-driven platform for loading, visualizing, and analyzing graphs.
+            Connect any data source, apply filters, and render interactive graph visualizations — all extensible via a simple Python plugin API.
+          </p>
+          <div class="hero-actions">
+            <a class="btn-primary" href="quickstart.html">▶ Quick Start</a>
+            <a class="btn-secondary" href="architecture.html">◈ Architecture</a>
+            <a class="btn-secondary" href="create-visualizer.html">⬡ Build a Plugin</a>
+          </div>
+        </div>
+
+        <h2>What is Nessie?</h2>
+        <p>
+          Nessie Graph Explorer is a dark-theme developer tool for graph visualization and analysis.
+          It is built around a <strong>plugin system</strong> — every piece of functionality
+          (loading data, rendering the UI, filtering, visualizing) is provided by a plugin that
+          registers handlers for <strong>named actions</strong>.
+        </p>
+        <p>
+          The platform is language-agnostic for plugins (Python entry points), web-based for UI,
+          and ships with a Node.js CLI (<code>nessie</code>) for project management.
+        </p>
+
+        <h2>Key Concepts</h2>
+        <div class="feature-grid">
+          <div class="feature-item">
+            <div class="feature-item-icon">⬡</div>
+            <div class="feature-item-title">Plugin System</div>
+            <div class="feature-item-desc">Every capability is a plugin. Plugins register handlers for named actions. No core changes needed to extend the platform.</div>
+          </div>
+          <div class="feature-item">
+            <div class="feature-item-icon">→</div>
+            <div class="feature-item-title">Action Bus</div>
+            <div class="feature-item-desc">Plugins communicate through actions (<code>load_graph</code>, <code>visualise_graph</code>, <code>filter_graph</code>…). Any plugin can dispatch or handle any action.</div>
+          </div>
+          <div class="feature-item">
+            <div class="feature-item-icon">◐</div>
+            <div class="feature-item-title">Workspaces</div>
+            <div class="feature-item-desc">Multiple graphs can be open simultaneously in tabs. Each workspace has its own graph, filters, console messages, and search state.</div>
+          </div>
+          <div class="feature-item">
+            <div class="feature-item-icon">⊞</div>
+            <div class="feature-item-title">Context Protocol</div>
+            <div class="feature-item-desc">Plugins interact with the platform via a <code>Context</code> interface — no direct imports. This makes plugins fully portable and testable.</div>
+          </div>
+          <div class="feature-item">
+            <div class="feature-item-icon">$</div>
+            <div class="feature-item-title">CLI Tooling</div>
+            <div class="feature-item-desc">The <code>nessie</code> npm CLI scaffolds projects, manages plugins, and starts servers — everything needed from the terminal.</div>
+          </div>
+          <div class="feature-item">
+            <div class="feature-item-icon">◈</div>
+            <div class="feature-item-title">Web UI</div>
+            <div class="feature-item-desc">The <code>nessie-web</code> plugin renders a complete browser interface: D3 force graph, tree view, filter panel, bird view minimap, console.</div>
+          </div>
+        </div>
+
+        <h2>Ecosystem Overview</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Repository</th>
+                <th>Type</th>
+                <th>Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>nessie-api</code></td>
+                <td><span class="badge badge-accent">Core</span></td>
+                <td>Shared models: Graph, Node, Edge, Plugin, Action, FilterExpression</td>
+              </tr>
+              <tr>
+                <td><code>nessie-platform</code></td>
+                <td><span class="badge badge-accent">Core</span></td>
+                <td>Plugin manager, workspace manager, context implementation</td>
+              </tr>
+              <tr>
+                <td><code>@nessie-org/cli</code></td>
+                <td><span class="badge badge-green">Tooling</span></td>
+                <td>npm CLI for project setup, plugin management, server start</td>
+              </tr>
+              <tr>
+                <td><code>nessie-web</code></td>
+                <td><span class="badge badge-amber">Plugin</span></td>
+                <td>Web UI renderer — handles the <code>render</code> action, produces HTML</td>
+              </tr>
+              <tr>
+                <td><code>flask-web-nessie</code></td>
+                <td><span class="badge badge-green">Server</span></td>
+                <td>Flask HTTP server wrapping the platform</td>
+              </tr>
+              <tr>
+                <td><code>django-web-nessie</code></td>
+                <td><span class="badge badge-green">Server</span></td>
+                <td>Django HTTP server wrapping the platform</td>
+              </tr>
+              <tr>
+                <td><code>nessie-graph-manipulation-plugin</code></td>
+                <td><span class="badge badge-amber">Plugin</span></td>
+                <td>Handles <code>filter_graph</code> — attribute filters + full-text search</td>
+              </tr>
+              <tr>
+                <td><code>nessie-relationaldb-datasource-plugin</code></td>
+                <td><span class="badge badge-amber">Plugin</span></td>
+                <td>SQLite → Graph datasource plugin</td>
+              </tr>
+              <tr>
+                <td><code>nessie-npm-dependencies-plugin</code></td>
+                <td><span class="badge badge-amber">Plugin</span></td>
+                <td>npm registry crawler datasource plugin</td>
+              </tr>
+              <tr>
+                <td><code>nessie-python-datasource-plugin</code></td>
+                <td><span class="badge badge-amber">Plugin</span></td>
+                <td>Python AST → Graph datasource plugin</td>
+              </tr>
+              <tr>
+                <td><code>nessie-simple-visualizer-plugin</code></td>
+                <td><span class="badge badge-amber">Plugin</span></td>
+                <td>Simple circle-based SVG graph visualizer</td>
+              </tr>
+              <tr>
+                <td><code>neisse-graph-visualiser-block</code></td>
+                <td><span class="badge badge-amber">Plugin</span></td>
+                <td>Block/card-style SVG graph visualizer showing all attributes</td>
+              </tr>
+              <tr>
+                <td><code>nessie-cli</code> (plugin)</td>
+                <td><span class="badge badge-amber">Plugin</span></td>
+                <td>Console CLI interpreter using textX grammar</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>Quick Navigation</h2>
+        <div class="card-grid">
+          <a class="card" href="quickstart.html">
+            <div class="card-icon">▶</div>
+            <div class="card-title">Quick Start</div>
+            <div class="card-desc">Install the CLI, scaffold a project, and run the server in 5 minutes.</div>
+          </a>
+          <a class="card" href="architecture.html">
+            <div class="card-icon">◈</div>
+            <div class="card-title">Architecture</div>
+            <div class="card-desc">Understand the plugin system, actions bus, and request lifecycle.</div>
+          </a>
+          <a class="card" href="create-visualizer.html">
+            <div class="card-icon">◐</div>
+            <div class="card-title">Build a Visualizer</div>
+            <div class="card-desc">Create a custom graph rendering plugin step by step.</div>
+          </a>
+          <a class="card" href="create-datasource.html">
+            <div class="card-icon">⊞</div>
+            <div class="card-title">Build a Datasource</div>
+            <div class="card-desc">Connect any data source to Nessie with a Python plugin.</div>
+          </a>
+          <a class="card" href="actions.html">
+            <div class="card-icon">→</div>
+            <div class="card-title">Actions Reference</div>
+            <div class="card-desc">Complete list of all platform actions, payloads, and return types.</div>
+          </a>
+          <a class="card" href="cli.html">
+            <div class="card-icon">$</div>
+            <div class="card-title">CLI Reference</div>
+            <div class="card-desc">All <code>nessie</code> commands with examples and flags.</div>
+          </a>
+        </div>
+
+      </div>
+    </main>
+  </div>
+</div>
+
+<script src="js/main.js"></script>
+</body>
+</html>

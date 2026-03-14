@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Architecture — Nessie Graph Explorer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600&family=Syne:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+
+  <header id="header">
+    <button id="menu-toggle" aria-label="Menu">☰</button>
+    <a class="header-logo" href="index.html">
+      <svg width="18" height="18" viewBox="0 0 22 22" fill="none">
+        <circle cx="11" cy="11" r="3" fill="#00d9ff"/>
+        <circle cx="4" cy="4" r="2" stroke="#00d9ff" stroke-width="1.2"/>
+        <circle cx="18" cy="4" r="2" stroke="#00d9ff" stroke-width="1.2"/>
+        <circle cx="4" cy="18" r="2" stroke="#3ddc84" stroke-width="1.2"/>
+        <circle cx="18" cy="18" r="2" stroke="#3ddc84" stroke-width="1.2"/>
+        <line x1="11" y1="8" x2="5.4" y2="5.4" stroke="#00d9ff" stroke-width="1" opacity=".5"/>
+        <line x1="11" y1="8" x2="16.6" y2="5.4" stroke="#00d9ff" stroke-width="1" opacity=".5"/>
+        <line x1="11" y1="14" x2="5.4" y2="16.6" stroke="#3ddc84" stroke-width="1" opacity=".5"/>
+        <line x1="11" y1="14" x2="16.6" y2="16.6" stroke="#3ddc84" stroke-width="1" opacity=".5"/>
+      </svg>
+      <span class="header-logo-name">Nessie<em>Graph</em></span>
+    </a>
+    <span class="header-badge">Docs</span>
+    <span class="header-spacer"></span>
+    <nav class="header-links">
+      <a class="header-link" href="https://github.com/Nessie-org" target="_blank">
+        <svg viewBox="0 0 24 24" fill="currentColor" width="13" height="13"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>
+        GitHub
+      </a>
+    </nav>
+  </header>
+
+  <div id="layout">
+    <nav id="sidebar">
+      <div class="nav-section">
+        <div class="nav-section-label">Getting Started</div>
+        <a class="nav-item" href="index.html"><span class="nav-icon">⬡</span> Overview</a>
+        <a class="nav-item" href="quickstart.html"><span class="nav-icon">▶</span> Quick Start</a>
+        <a class="nav-item" href="cli.html"><span class="nav-icon">$</span> CLI Reference</a>
+      </div>
+      <div class="nav-divider"></div>
+      <div class="nav-section">
+        <div class="nav-section-label">Architecture</div>
+        <a class="nav-item active" href="architecture.html"><span class="nav-icon">◈</span> System Architecture</a>
+        <a class="nav-item" href="actions.html"><span class="nav-icon">→</span> Actions</a>
+      </div>
+      <div class="nav-divider"></div>
+      <div class="nav-section">
+        <div class="nav-section-label">Plugin Development</div>
+        <a class="nav-item" href="plugins.html"><span class="nav-icon">⬡</span> Plugin Overview</a>
+        <a class="nav-item" href="create-visualizer.html"><span class="nav-icon">◐</span> Create a Visualizer</a>
+        <a class="nav-item" href="create-datasource.html"><span class="nav-icon">⊞</span> Create a Datasource</a>
+      </div>
+      <div class="nav-divider"></div>
+      <div class="nav-section">
+        <div class="nav-section-label">Reference</div>
+        <a class="nav-item" href="api-reference.html"><span class="nav-icon">◎</span> API Reference</a>
+      </div>
+      <div class="nav-divider"></div>
+      <div class="nav-section">
+        <div class="nav-section-label">Repositories</div>
+        <a class="nav-item" href="https://github.com/Nessie-org/nessie-api" target="_blank"><span class="nav-icon">↗</span> nessie-api</a>
+        <a class="nav-item" href="https://github.com/Nessie-org/Nessie" target="_blank"><span class="nav-icon">↗</span> nessie-platform</a>
+        <a class="nav-item" href="https://github.com/Nessie-org" target="_blank"><span class="nav-icon">↗</span> All Repos</a>
+      </div>
+    </nav>
+
+    <main id="content">
+      <div class="page">
+        <h1>System Architecture</h1>
+
+        <p>Nessie is built around three layers: the <strong>API layer</strong> (shared models), the <strong>platform layer</strong> (runtime & plugin orchestration), and the <strong>plugin layer</strong> (all features). Understanding this separation is key to extending the system.</p>
+
+        <h2>High-Level Overview</h2>
+
+        <!-- Layer diagram -->
+        <div class="diagram-wrap">
+          <svg viewBox="0 0 680 340" xmlns="http://www.w3.org/2000/svg" width="680" height="340">
+            <defs>
+              <marker id="arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+                <polygon points="0 0, 8 3, 0 6" fill="#454a58"/>
+              </marker>
+              <marker id="arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto">
+                <polygon points="0 0, 8 3, 0 6" fill="#00d9ff"/>
+              </marker>
+            </defs>
+
+            <!-- Background layers -->
+            <rect x="10" y="10" width="660" height="68" rx="4" fill="#181b22" stroke="#252830" stroke-width="1"/>
+            <rect x="10" y="98" width="660" height="68" rx="4" fill="#181b22" stroke="#252830" stroke-width="1"/>
+            <rect x="10" y="186" width="660" height="68" rx="4" fill="#181b22" stroke="#252830" stroke-width="1"/>
+            <rect x="10" y="274" width="660" height="56" rx="4" fill="#111318" stroke="#252830" stroke-width="1"/>
+
+            <!-- Layer labels (left) -->
+            <text x="26" y="50" font-family="JetBrains Mono,monospace" font-size="9" fill="#454a58" text-transform="uppercase" letter-spacing="2">WEB SERVER</text>
+            <text x="26" y="138" font-family="JetBrains Mono,monospace" font-size="9" fill="#454a58" text-transform="uppercase" letter-spacing="2">PLUGIN LAYER</text>
+            <text x="26" y="226" font-family="JetBrains Mono,monospace" font-size="9" fill="#454a58" text-transform="uppercase" letter-spacing="2">PLATFORM LAYER</text>
+            <text x="26" y="310" font-family="JetBrains Mono,monospace" font-size="9" fill="#454a58" text-transform="uppercase" letter-spacing="2">API LAYER (nessie-api)</text>
+
+            <!-- Web Server boxes -->
+            <rect x="200" y="20" width="120" height="36" rx="3" fill="#23272f" stroke="#32363f" stroke-width="1"/>
+            <text x="260" y="43" font-family="JetBrains Mono,monospace" font-size="11" fill="#dde1ec" text-anchor="middle">flask-web-nessie</text>
+
+            <rect x="340" y="20" width="120" height="36" rx="3" fill="#23272f" stroke="#32363f" stroke-width="1"/>
+            <text x="400" y="43" font-family="JetBrains Mono,monospace" font-size="11" fill="#dde1ec" text-anchor="middle">django-web-nessie</text>
+
+            <!-- Plugin boxes -->
+            <rect x="130" y="108" width="100" height="36" rx="3" fill="#23272f" stroke="#32363f" stroke-width="1"/>
+            <text x="180" y="127" font-family="JetBrains Mono,monospace" font-size="10" fill="#3ddc84" text-anchor="middle">datasource</text>
+            <text x="180" y="140" font-family="JetBrains Mono,monospace" font-size="9" fill="#8b90a0" text-anchor="middle">load_graph</text>
+
+            <rect x="248" y="108" width="100" height="36" rx="3" fill="#23272f" stroke="#32363f" stroke-width="1"/>
+            <text x="298" y="127" font-family="JetBrains Mono,monospace" font-size="10" fill="#00d9ff" text-anchor="middle">visualizer</text>
+            <text x="298" y="140" font-family="JetBrains Mono,monospace" font-size="9" fill="#8b90a0" text-anchor="middle">visualise_graph</text>
+
+            <rect x="366" y="108" width="100" height="36" rx="3" fill="#23272f" stroke="#32363f" stroke-width="1"/>
+            <text x="416" y="127" font-family="JetBrains Mono,monospace" font-size="10" fill="#ffb347" text-anchor="middle">manipulation</text>
+            <text x="416" y="140" font-family="JetBrains Mono,monospace" font-size="9" fill="#8b90a0" text-anchor="middle">filter_graph</text>
+
+            <rect x="484" y="108" width="100" height="36" rx="3" fill="#23272f" stroke="#32363f" stroke-width="1"/>
+            <text x="534" y="127" font-family="JetBrains Mono,monospace" font-size="10" fill="#c084fc" text-anchor="middle">nessie-web</text>
+            <text x="534" y="140" font-family="JetBrains Mono,monospace" font-size="9" fill="#8b90a0" text-anchor="middle">render</text>
+
+            <!-- Platform boxes -->
+            <rect x="130" y="196" width="130" height="36" rx="3" fill="#23272f" stroke="#00d9ff" stroke-width="1"/>
+            <text x="195" y="215" font-family="JetBrains Mono,monospace" font-size="10" fill="#00d9ff" text-anchor="middle">PluginManager</text>
+            <text x="195" y="228" font-family="JetBrains Mono,monospace" font-size="9" fill="#8b90a0" text-anchor="middle">discover · register · dispatch</text>
+
+            <rect x="280" y="196" width="110" height="36" rx="3" fill="#23272f" stroke="#32363f" stroke-width="1"/>
+            <text x="335" y="215" font-family="JetBrains Mono,monospace" font-size="10" fill="#dde1ec" text-anchor="middle">WorkspaceManager</text>
+            <text x="335" y="228" font-family="JetBrains Mono,monospace" font-size="9" fill="#8b90a0" text-anchor="middle">tabs · graphs · filters</text>
+
+            <rect x="410" y="196" width="110" height="36" rx="3" fill="#23272f" stroke="#32363f" stroke-width="1"/>
+            <text x="465" y="215" font-family="JetBrains Mono,monospace" font-size="10" fill="#dde1ec" text-anchor="middle">Context</text>
+            <text x="465" y="228" font-family="JetBrains Mono,monospace" font-size="9" fill="#8b90a0" text-anchor="middle">plugin interface</text>
+
+            <!-- API boxes -->
+            <rect x="80" y="283" width="80" height="30" rx="3" fill="#1e2129" stroke="#32363f" stroke-width="1"/>
+            <text x="120" y="303" font-family="JetBrains Mono,monospace" font-size="10" fill="#8b90a0" text-anchor="middle">Graph / Node / Edge</text>
+
+            <rect x="178" y="283" width="60" height="30" rx="3" fill="#1e2129" stroke="#32363f" stroke-width="1"/>
+            <text x="208" y="303" font-family="JetBrains Mono,monospace" font-size="10" fill="#8b90a0" text-anchor="middle">Plugin</text>
+
+            <rect x="256" y="283" width="60" height="30" rx="3" fill="#1e2129" stroke="#32363f" stroke-width="1"/>
+            <text x="286" y="303" font-family="JetBrains Mono,monospace" font-size="10" fill="#8b90a0" text-anchor="middle">Action</text>
+
+            <rect x="334" y="283" width="80" height="30" rx="3" fill="#1e2129" stroke="#32363f" stroke-width="1"/>
+            <text x="374" y="303" font-family="JetBrains Mono,monospace" font-size="10" fill="#8b90a0" text-anchor="middle">FilterExpression</text>
+
+            <rect x="432" y="283" width="80" height="30" rx="3" fill="#1e2129" stroke="#32363f" stroke-width="1"/>
+            <text x="472" y="303" font-family="JetBrains Mono,monospace" font-size="10" fill="#8b90a0" text-anchor="middle">Context (protocol)</text>
+
+            <!-- Arrows Web→Plugin -->
+            <line x1="260" y1="56" x2="260" y2="104" stroke="#454a58" stroke-width="1" marker-end="url(#arrow)"/>
+            <line x1="400" y1="56" x2="400" y2="104" stroke="#454a58" stroke-width="1" marker-end="url(#arrow)"/>
+
+            <!-- Arrows Plugin→Platform -->
+            <line x1="340" y1="144" x2="340" y2="192" stroke="#454a58" stroke-width="1" marker-end="url(#arrow)"/>
+
+            <!-- Arrows Platform→API -->
+            <line x1="340" y1="232" x2="340" y2="280" stroke="#00d9ff" stroke-width="1" stroke-dasharray="4,3" marker-end="url(#arrow-accent)"/>
+          </svg>
+        </div>
+        <p class="diagram-caption">High-level layer diagram: Web Servers → Plugins → Platform → API</p>
+
+        <h2>The Plugin System</h2>
+        <p>
+          At the heart of Nessie is the <strong>PluginManager</strong>. When the platform starts, it calls
+          <code>discover_plugins()</code> which uses Python entry points (<code>nessie_plugins</code> group)
+          to find and register all installed plugins automatically — no manual wiring needed.
+        </p>
+        <p>
+          Each plugin is a Python function decorated with <code>@plugin("Plugin Name")</code> that returns a dictionary:
+        </p>
+        <pre><code><span class="dec">@plugin</span>(<span class="str">"My Plugin"</span>)
+<span class="kw">def</span> <span class="fn">my_plugin</span>():
+    <span class="kw">return</span> {
+        <span class="str">"handlers"</span>: {
+            <span class="str">"load_graph"</span>: handle_load_graph,   <span class="cmt"># action_name: handler_fn</span>
+        },
+        <span class="str">"requires"</span>: [<span class="str">"filter_graph"</span>],            <span class="cmt"># actions this plugin needs</span>
+        <span class="str">"setup_requires"</span>: {
+            <span class="str">"File Path"</span>: SetupRequirementType.STRING
+        },
+    }</code></pre>
+
+        <p>The <code>handlers</code> dict maps action names to handler functions. When an action is dispatched, the PluginManager finds the appropriate plugin and calls its handler with <code>(action, context)</code>.</p>
+
+        <h2>Core Data Models (nessie-api)</h2>
+        <p>The <code>nessie-api</code> package defines the shared models that all plugins and the platform rely on. These are the only imports your plugin needs.</p>
+
+        <!-- Class diagram -->
+        <div class="diagram-wrap">
+          <svg viewBox="0 0 680 420" xmlns="http://www.w3.org/2000/svg" width="680" height="420">
+            <!-- Graph class -->
+            <rect x="20" y="20" width="180" height="130" rx="3" fill="#181b22" stroke="#32363f" stroke-width="1"/>
+            <rect x="20" y="20" width="180" height="28" rx="3" fill="#23272f" stroke="#32363f" stroke-width="1"/>
+            <text x="110" y="39" font-family="JetBrains Mono,monospace" font-size="11" font-weight="600" fill="#f9a8d4" text-anchor="middle">Graph</text>
+            <line x1="20" y1="48" x2="200" y2="48" stroke="#32363f" stroke-width="1"/>
+            <text x="30" y="64" font-family="JetBrains Mono,monospace" font-size="10" fill="#dde1ec">+ name: str</text>
+            <text x="30" y="79" font-family="JetBrains Mono,monospace" font-size="10" fill="#dde1ec">+ graph_type: GraphType</text>
+            <text x="30" y="94" font-family="JetBrains Mono,monospace" font-size="10" fill="#dde1ec">+ nodes: list[Node]</text>
+            <text x="30" y="109" font-family="JetBrains Mono,monospace" font-size="10" fill="#dde1ec">+ edges: list[Edge]</text>
+            <line x1="20" y1="116" x2="200" y2="116" stroke="#32363f" stroke-width="1"/>
+            <text x="30" y="131" font-family="JetBrains Mono,monospace" font-size="10" fill="#60a5fa">+ add_node()</text>
+            <text x="30" y="144" font-family="JetBrains Mono,monospace" font-size="10" fill="#60a5fa">+ to_dict()</text>
+
+            <!-- Node class -->
+            <rect x="240" y="20" width="180" height="130" rx="3" fill="#181b22" stroke="#32363f" stroke-width="1"/>
+            <rect x="240" y="20" width="180" height="28" rx="3" fill="#23272f" stroke="#32363f" stroke-width="1"/>
+            <text x="330" y="39" font-family="JetBrains Mono,monospace" font-size="11" font-weight="600" fill="#f9a8d4" text-anchor="middle">Node</text>
+            <line x1="240" y1="48" x2="420" y2="48" stroke="#32363f" stroke-width="1"/>
+            <text x="250" y="64" font-family="JetBrains Mono,monospace" font-size="10" fill="#dde1ec">+ id: str</text>
+            <text x="250" y="79" font-family="JetBrains Mono,monospace" font-size="10" fill="#dde1ec">+ attributes: dict</text>
+            <line x1="240" y1="90" x2="420" y2="90" stroke="#32363f" stroke-width="1"/>
+            <text x="250" y="106" font-family="JetBrains Mono,monospace" font-size="10" fill="#60a5fa">+ add_attribute(attr)</text>
+            <text x="250" y="121" font-family="JetBrains Mono,monospace" font-size="10" fill="#60a5fa">+ get_attribute(name)</text>
+            <text x="250" y="136" font-family="JetBrains Mono,monospace" font-size="10" fill="#60a5fa">+ remove_attribute()</text>
+
+            <!-- Edge class -->
+            <rect x="460" y="20" width="200" height="130" rx="3" fill="#181b22" stroke="#32363f" stroke-width="1"/>
+            <rect x="460" y="20" width="200" height="28" rx="3" fill="#23272f" stroke="#32363f" stroke-width="1"/>
+            <text x="560" y="39" font-family="JetBrains Mono,monospace" font-size="11" font-weight="600" fill="#f9a8d4" text-anchor="middle">Edge</text>
+            <line x1="460" y1="48" x2="660" y2="48" stroke="#32363f" stroke-width="1"/>
+            <text x="470" y="64" font-family="JetBrains Mono,monospace" font-size="10" fill="#dde1ec">+ id: str</text>
+            <text x="470" y="79" font-family="JetBrains Mono,monospace" font-size="10" fill="#dde1ec">+ source: Node</text>
+            <text x="470" y="94" font-family="JetBrains Mono,monospace" font-size="10" fill="#dde1ec">+ target: Node</text>
+            <text x="470" y="109" font-family="JetBrains Mono,monospace" font-size="10" fill="#dde1ec">+ attributes: dict</text>
+            <line x1="460" y1="116" x2="660" y2="116" stroke="#32363f" stroke-width="1"/>
+            <text x="470" y="131" font-family="JetBrains Mono,monospace" font-size="10" fill="#60a5fa">+ add_attribute(attr)</text>
+
+            <!-- Attribute class -->
+            <rect x="20" y="200" width="180" height="80" rx="3" fill="#181b22" stroke="#32363f" stroke-width="1"/>
+            <rect x="20" y="200" width="180" height="28" rx="3" fill="#23272f" stroke="#32363f" stroke-width="1"/>
+            <text x="110" y="219" font-family="JetBrains Mono,monospace" font-size="11" font-weight="600" fill="#f9a8d4" text-anchor="middle">Attribute</text>
+            <line x1="20" y1="228" x2="200" y2="228" stroke="#32363f" stroke-width="1"/>
+            <text x="30" y="244" font-family="JetBrains Mono,monospace" font-size="10" fill="#dde1ec">+ name: str</text>
+            <text x="30" y="259" font-family="JetBrains Mono,monospace" font-size="10" fill="#dde1ec">+ value: Any</text>
+
+            <!-- Action class -->
+            <rect x="240" y="200" width="180" height="80" rx="3" fill="#181b22" stroke="#32363f" stroke-width="1"/>
+            <rect x="240" y="200" width="180" height="28" rx="3" fill="#23272f" stroke="#32363f" stroke-width="1"/>
+            <text x="330" y="219" font-family="JetBrains Mono,monospace" font-size="11" font-weight="600" fill="#f9a8d4" text-anchor="middle">Action</text>
+            <line x1="240" y1="228" x2="420" y2="228" stroke="#32363f" stroke-width="1"/>
+            <text x="250" y="244" font-family="JetBrains Mono,monospace" font-size="10" fill="#dde1ec">+ name: str</text>
+            <text x="250" y="259" font-family="JetBrains Mono,monospace" font-size="10" fill="#dde1ec">+ payload: dict</text>
+
+            <!-- FilterExpression class -->
+            <rect x="460" y="200" width="200" height="100" rx="3" fill="#181b22" stroke="#32363f" stroke-width="1"/>
+            <rect x="460" y="200" width="200" height="28" rx="3" fill="#23272f" stroke="#32363f" stroke-width="1"/>
+            <text x="560" y="219" font-family="JetBrains Mono,monospace" font-size="11" font-weight="600" fill="#f9a8d4" text-anchor="middle">FilterExpression</text>
+            <line x1="460" y1="228" x2="660" y2="228" stroke="#32363f" stroke-width="1"/>
+            <text x="470" y="244" font-family="JetBrains Mono,monospace" font-size="10" fill="#dde1ec">+ attr_name: str</text>
+            <text x="470" y="259" font-family="JetBrains Mono,monospace" font-size="10" fill="#dde1ec">+ operator: FilterOperator</text>
+            <text x="470" y="274" font-family="JetBrains Mono,monospace" font-size="10" fill="#dde1ec">+ value: Any</text>
+
+            <!-- Plugin class -->
+            <rect x="130" y="330" width="200" height="80" rx="3" fill="#181b22" stroke="#00d9ff" stroke-width="1"/>
+            <rect x="130" y="330" width="200" height="28" rx="3" fill="#1d2840" stroke="#00d9ff" stroke-width="1"/>
+            <text x="230" y="349" font-family="JetBrains Mono,monospace" font-size="11" font-weight="600" fill="#00d9ff" text-anchor="middle">Plugin</text>
+            <line x1="130" y1="358" x2="330" y2="358" stroke="#00d9ff" stroke-width="1" opacity=".4"/>
+            <text x="140" y="374" font-family="JetBrains Mono,monospace" font-size="10" fill="#dde1ec">+ name: str</text>
+            <text x="140" y="389" font-family="JetBrains Mono,monospace" font-size="10" fill="#dde1ec">+ provided_actions: list[str]</text>
+
+            <!-- Relations -->
+            <line x1="110" y1="150" x2="110" y2="196" stroke="#454a58" stroke-width="1" stroke-dasharray="3,3"/>
+            <text x="115" y="174" font-family="JetBrains Mono,monospace" font-size="9" fill="#454a58">has many</text>
+
+            <line x1="200" y1="80" x2="240" y2="80" stroke="#454a58" stroke-width="1" stroke-dasharray="3,3"/>
+            <line x1="420" y1="80" x2="460" y2="80" stroke="#454a58" stroke-width="1" stroke-dasharray="3,3"/>
+          </svg>
+        </div>
+        <p class="diagram-caption">Core data models from <code>nessie-api</code></p>
+
+        <h2>Request Lifecycle</h2>
+        <p>When a user performs an action in the browser (e.g., opens a workspace), here is the full flow:</p>
+
+        <!-- Sequence diagram -->
+        <div class="diagram-wrap">
+          <svg viewBox="0 0 660 400" xmlns="http://www.w3.org/2000/svg" width="660" height="400">
+            <!-- Participants -->
+            <text x="60" y="20" font-family="JetBrains Mono,monospace" font-size="10" fill="#8b90a0" text-anchor="middle">Browser</text>
+            <text x="180" y="20" font-family="JetBrains Mono,monospace" font-size="10" fill="#8b90a0" text-anchor="middle">HTTP Server</text>
+            <text x="310" y="20" font-family="JetBrains Mono,monospace" font-size="10" fill="#00d9ff" text-anchor="middle">Platform</text>
+            <text x="440" y="20" font-family="JetBrains Mono,monospace" font-size="10" fill="#3ddc84" text-anchor="middle">Datasource Plugin</text>
+            <text x="590" y="20" font-family="JetBrains Mono,monospace" font-size="10" fill="#f9a8d4" text-anchor="middle">Web UI Plugin</text>
+
+            <!-- Lifelines -->
+            <line x1="60" y1="28" x2="60" y2="390" stroke="#252830" stroke-width="1" stroke-dasharray="3,3"/>
+            <line x1="180" y1="28" x2="180" y2="390" stroke="#252830" stroke-width="1" stroke-dasharray="3,3"/>
+            <line x1="310" y1="28" x2="310" y2="390" stroke="#00d9ff" stroke-width="1" stroke-dasharray="3,3" opacity=".4"/>
+            <line x1="440" y1="28" x2="440" y2="390" stroke="#252830" stroke-width="1" stroke-dasharray="3,3"/>
+            <line x1="590" y1="28" x2="590" y2="390" stroke="#252830" stroke-width="1" stroke-dasharray="3,3"/>
+
+            <!-- Activation boxes -->
+            <rect x="55" y="40" width="10" height="30" fill="#23272f" stroke="#32363f" stroke-width="1"/>
+            <rect x="175" y="55" width="10" height="30" fill="#23272f" stroke="#32363f" stroke-width="1"/>
+            <rect x="305" y="70" width="10" height="200" fill="#1d2840" stroke="#00d9ff" stroke-width="1"/>
+            <rect x="435" y="85" width="10" height="60" fill="#23272f" stroke="#3ddc84" stroke-width="1"/>
+            <rect x="585" y="180" width="10" height="60" fill="#23272f" stroke="#f9a8d4" stroke-width="1"/>
+
+            <!-- Messages -->
+            <!-- 1: POST /perform-action -->
+            <line x1="65" y1="50" x2="175" y2="60" stroke="#8b90a0" stroke-width="1" marker-end="url(#arrow)"/>
+            <text x="120" y="56" font-family="JetBrains Mono,monospace" font-size="9" fill="#8b90a0" text-anchor="middle">POST /perform-action</text>
+
+            <!-- 2: perform_action() -->
+            <line x1="185" y1="70" x2="305" y2="76" stroke="#8b90a0" stroke-width="1" marker-end="url(#arrow)"/>
+            <text x="247" y="72" font-family="JetBrains Mono,monospace" font-size="9" fill="#8b90a0" text-anchor="middle">perform_action()</text>
+
+            <!-- 3: get_plugin(load_graph) -->
+            <line x1="315" y1="90" x2="435" y2="90" stroke="#00d9ff" stroke-width="1" stroke-dasharray="2,2" marker-end="url(#arrow-accent)"/>
+            <text x="375" y="86" font-family="JetBrains Mono,monospace" font-size="9" fill="#00d9ff" text-anchor="middle">dispatch load_graph</text>
+
+            <!-- 4: plugin.handle() -->
+            <line x1="315" y1="108" x2="435" y2="108" stroke="#454a58" stroke-width="1" marker-end="url(#arrow)"/>
+            <text x="375" y="105" font-family="JetBrains Mono,monospace" font-size="9" fill="#8b90a0" text-anchor="middle">handle(action, ctx)</text>
+
+            <!-- 5: return Graph -->
+            <line x1="435" y1="130" x2="315" y2="142" stroke="#3ddc84" stroke-width="1" stroke-dasharray="3,2" marker-end="url(#arrow-accent)"/>
+            <text x="375" y="128" font-family="JetBrains Mono,monospace" font-size="9" fill="#3ddc84" text-anchor="middle">return Graph</text>
+
+            <!-- 6: add_workspace(graph) -->
+            <line x1="315" y1="160" x2="315" y2="160" stroke="#454a58" stroke-width="1"/>
+            <path d="M315,155 Q290,165 315,175" stroke="#454a58" stroke-width="1" fill="none" marker-end="url(#arrow)"/>
+            <text x="235" y="164" font-family="JetBrains Mono,monospace" font-size="9" fill="#8b90a0" text-anchor="middle">context.add_workspace()</text>
+
+            <!-- 7: dispatch render -->
+            <line x1="315" y1="185" x2="585" y2="185" stroke="#00d9ff" stroke-width="1" stroke-dasharray="2,2" marker-end="url(#arrow-accent)"/>
+            <text x="450" y="181" font-family="JetBrains Mono,monospace" font-size="9" fill="#00d9ff" text-anchor="middle">dispatch render</text>
+
+            <!-- 8: handle render -->
+            <line x1="315" y1="200" x2="585" y2="200" stroke="#454a58" stroke-width="1" marker-end="url(#arrow)"/>
+            <text x="450" y="197" font-family="JetBrains Mono,monospace" font-size="9" fill="#8b90a0" text-anchor="middle">handle(action, ctx)</text>
+
+            <!-- 9: return HTML -->
+            <line x1="585" y1="225" x2="315" y2="240" stroke="#f9a8d4" stroke-width="1" stroke-dasharray="3,2" marker-end="url(#arrow-accent)"/>
+            <text x="450" y="222" font-family="JetBrains Mono,monospace" font-size="9" fill="#f9a8d4" text-anchor="middle">return HTML string</text>
+
+            <!-- 10: return HTML to server -->
+            <line x1="315" y1="260" x2="180" y2="270" stroke="#8b90a0" stroke-width="1" stroke-dasharray="3,2" marker-end="url(#arrow)"/>
+            <text x="248" y="256" font-family="JetBrains Mono,monospace" font-size="9" fill="#8b90a0" text-anchor="middle">return HTML</text>
+
+            <!-- 11: 200 OK HTML -->
+            <line x1="180" y1="285" x2="65" y2="292" stroke="#8b90a0" stroke-width="1" stroke-dasharray="3,2" marker-end="url(#arrow)"/>
+            <text x="122" y="281" font-family="JetBrains Mono,monospace" font-size="9" fill="#8b90a0" text-anchor="middle">200 OK (HTML)</text>
+
+            <!-- 12: browser reloads -->
+            <path d="M60,310 Q30,325 60,340" stroke="#8b90a0" stroke-width="1" fill="none" marker-end="url(#arrow)"/>
+            <text x="20" y="329" font-family="JetBrains Mono,monospace" font-size="9" fill="#454a58" text-anchor="middle">reload</text>
+          </svg>
+        </div>
+        <p class="diagram-caption">Action request lifecycle: Browser → Server → Platform → Plugin → UI Render</p>
+
+        <h2>Context Protocol</h2>
+        <p>Plugins never access the platform directly. Instead, every handler receives a <code>Context</code> object that exposes a controlled interface for reading and writing shared state:</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Method Group</th><th>Key Methods</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td>Workspaces</td><td><code>get_workspace_count()</code>, <code>add_workspace(graph)</code>, <code>close_workspace_at(i)</code></td><td>Manage workspace tabs</td></tr>
+              <tr><td>Graphs</td><td><code>get_graph_at(i)</code>, <code>set_graph_at(i, g)</code>, <code>get_full_graph_at(i)</code></td><td>Read/write workspace graphs</td></tr>
+              <tr><td>Filters</td><td><code>add_filter_at(i, expr)</code>, <code>clear_filters_at(i)</code></td><td>Manage active filters</td></tr>
+              <tr><td>Console</td><td><code>add_console_message_at(i, msg)</code>, <code>clear_console_messages_at(i)</code></td><td>Log messages to the UI console</td></tr>
+              <tr><td>Search</td><td><code>get_search_at(i)</code>, <code>set_search_at(i, q)</code></td><td>Read/write search query state</td></tr>
+              <tr><td>Actions</td><td><code>perform_action(action, plugin_name?)</code></td><td>Dispatch additional actions from within a handler</td></tr>
+              <tr><td>Visualization</td><td><code>get_visualised_graph_at(i)</code>, <code>set_visualiser_at(i, name)</code></td><td>Render graph HTML or switch active visualizer</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>Plugin Discovery</h2>
+        <p>Nessie uses Python's <a href="https://docs.python.org/3/library/importlib.metadata.html#entry-points" target="_blank">entry points</a> mechanism. Any installed Python package that declares a <code>nessie_plugins</code> entry point is automatically discovered when the platform starts.</p>
+
+        <pre><code><span class="cmt"># In pyproject.toml</span>
+[project.entry-points."nessie_plugins"]
+my_plugin = <span class="str">"my_package:my_plugin_function"</span></code></pre>
+
+        <div class="callout">
+          <div class="callout-title">Plugin Priority</div>
+          When multiple plugins handle the same action, the first registered plugin is used by default. You can install a <strong>PluginPrioritization</strong> plugin to implement custom selection logic.
+        </div>
+
+      </div>
+    </main>
+  </div>
+</div>
+<script src="js/main.js"></script>
+</body>
+</html>

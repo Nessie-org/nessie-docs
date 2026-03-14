@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>API Reference — Nessie Graph Explorer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600&family=Syne:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<style>
+/* ── API-specific extras ─────────────────────────────── */
+.api-section {
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  margin: 16px 0 32px;
+  overflow: hidden;
+}
+
+.api-section-header {
+  background: var(--bg-surface);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  user-select: none;
+  transition: background .1s;
+}
+.api-section-header:hover { background: var(--bg-hover); }
+
+.api-section-title {
+  font-family: var(--font-ui);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+.api-section-sub {
+  font-size: 10px;
+  color: var(--text-3);
+  font-family: var(--font-mono);
+  margin-left: auto;
+}
+
+.api-section-arrow {
+  font-size: 9px;
+  color: var(--text-3);
+  transition: transform .15s;
+  margin-left: 4px;
+}
+
+.api-section-arrow.open { transform: rotate(90deg); }
+
+.api-section-body { display: none; }
+.api-section-body.open { display: block; }
+
+/* Class block */
+.class-block {
+  border-bottom: 1px solid var(--border);
+  padding: 0;
+}
+.class-block:last-child { border-bottom: none; }
+
+.class-header {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 12px 16px 8px;
+  background: var(--bg-raised);
+  border-bottom: 1px solid var(--border);
+}
+
+.class-kind {
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  color: var(--text-3);
+  flex-shrink: 0;
+  width: 50px;
+}
+
+.class-name {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.class-desc {
+  font-size: 11px;
+  color: var(--text-2);
+  padding: 8px 16px 12px;
+  line-height: 1.6;
+}
+
+/* Method table */
+.method-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11.5px;
+}
+
+.method-table th {
+  background: var(--bg-surface);
+  color: var(--text-3);
+  font-size: 9px;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  padding: 5px 16px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  font-weight: 500;
+}
+
+.method-table td {
+  padding: 7px 16px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+  line-height: 1.5;
+}
+
+.method-table tr:last-child td { border-bottom: none; }
+.method-table tr:hover td { background: var(--bg-hover); }
+
+.method-sig {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-1);
+  white-space: nowrap;
+}
+
+.method-sig .fn { color: #60a5fa; }
+.method-sig .kw { color: #c084fc; }
+.method-sig .tp { color: var(--amber); font-size: 10px; }
+.method-sig .rt { color: var(--green); font-size: 10px; }
+.method-sig .pm { color: var(--text-2); font-size: 10px; }
+
+.method-desc { color: var(--text-2); font-size: 11px; }
+
+/* Enum list */
+.enum-list {
+  padding: 8px 16px 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* Attribute row */
+.attr-table { width: 100%; border-collapse: collapse; }
+.attr-table td {
+  padding: 5px 16px;
+  border-bottom: 1px solid var(--border);
+  font-size: 11px;
+  vertical-align: top;
+}
+.attr-table tr:last-child td { border-bottom: none; }
+.attr-table .attr-name { color: var(--accent); font-family: var(--font-mono); white-space: nowrap; }
+.attr-table .attr-type { color: var(--amber); font-family: var(--font-mono); font-size: 10px; white-space: nowrap; }
+.attr-table .attr-desc { color: var(--text-2); }
+
+/* Repo filter tabs */
+.filter-bar-api {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 24px;
+}
+
+.filter-chip {
+  background: var(--bg-raised);
+  border: 1px solid var(--border-bright);
+  color: var(--text-2);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  padding: 3px 10px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: color .1s, background .1s, border-color .1s;
+}
+.filter-chip:hover { color: var(--text-1); border-color: var(--text-2); }
+.filter-chip.active { background: var(--accent-dim); color: var(--accent); border-color: var(--accent); }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <header id="header">
+    <button id="menu-toggle" aria-label="Menu">☰</button>
+    <a class="header-logo" href="index.html">
+      <svg width="18" height="18" viewBox="0 0 22 22" fill="none">
+        <circle cx="11" cy="11" r="3" fill="#00d9ff"/>
+        <circle cx="4" cy="4" r="2" stroke="#00d9ff" stroke-width="1.2"/>
+        <circle cx="18" cy="4" r="2" stroke="#00d9ff" stroke-width="1.2"/>
+        <circle cx="4" cy="18" r="2" stroke="#3ddc84" stroke-width="1.2"/>
+        <circle cx="18" cy="18" r="2" stroke="#3ddc84" stroke-width="1.2"/>
+        <line x1="11" y1="8" x2="5.4" y2="5.4" stroke="#00d9ff" stroke-width="1" opacity=".5"/>
+        <line x1="11" y1="8" x2="16.6" y2="5.4" stroke="#00d9ff" stroke-width="1" opacity=".5"/>
+        <line x1="11" y1="14" x2="5.4" y2="16.6" stroke="#3ddc84" stroke-width="1" opacity=".5"/>
+        <line x1="11" y1="14" x2="16.6" y2="16.6" stroke="#3ddc84" stroke-width="1" opacity=".5"/>
+      </svg>
+      <span class="header-logo-name">Nessie<em>Graph</em></span>
+    </a>
+    <span class="header-badge">Docs</span>
+    <span class="header-spacer"></span>
+    <nav class="header-links">
+      <a class="header-link" href="https://github.com/Nessie-org" target="_blank">GitHub</a>
+    </nav>
+  </header>
+
+  <div id="layout">
+    <nav id="sidebar">
+      <div class="nav-section">
+        <div class="nav-section-label">Getting Started</div>
+        <a class="nav-item" href="index.html"><span class="nav-icon">⬡</span> Overview</a>
+        <a class="nav-item" href="quickstart.html"><span class="nav-icon">▶</span> Quick Start</a>
+        <a class="nav-item" href="cli.html"><span class="nav-icon">$</span> CLI Reference</a>
+      </div>
+      <div class="nav-divider"></div>
+      <div class="nav-section">
+        <div class="nav-section-label">Architecture</div>
+        <a class="nav-item" href="architecture.html"><span class="nav-icon">◈</span> System Architecture</a>
+        <a class="nav-item" href="actions.html"><span class="nav-icon">→</span> Actions</a>
+      </div>
+      <div class="nav-divider"></div>
+      <div class="nav-section">
+        <div class="nav-section-label">Plugin Development</div>
+        <a class="nav-item" href="plugins.html"><span class="nav-icon">⬡</span> Plugin Overview</a>
+        <a class="nav-item" href="create-visualizer.html"><span class="nav-icon">◐</span> Create a Visualizer</a>
+        <a class="nav-item" href="create-datasource.html"><span class="nav-icon">⊞</span> Create a Datasource</a>
+      </div>
+      <div class="nav-divider"></div>
+      <div class="nav-section">
+        <div class="nav-section-label">Reference</div>
+        <a class="nav-item active" href="api-reference.html"><span class="nav-icon">◎</span> API Reference</a>
+      </div>
+      <div class="nav-divider"></div>
+      <div class="nav-section">
+        <div class="nav-section-label">Repositories</div>
+        <a class="nav-item" href="https://github.com/Nessie-org/nessie-api" target="_blank"><span class="nav-icon">↗</span> nessie-api</a>
+        <a class="nav-item" href="https://github.com/Nessie-org/Nessie" target="_blank"><span class="nav-icon">↗</span> nessie-platform</a>
+        <a class="nav-item" href="https://github.com/Nessie-org" target="_blank"><span class="nav-icon">↗</span> All Repos</a>
+      </div>
+    </nav>
+
+    <main id="content">
+      <div class="page">
+        <h1>API Reference</h1>
+
+        <p>Complete reference for all classes, methods, enumerations, and actions defined across the Nessie ecosystem. Click any section header to expand it.</p>
+
+        <div class="filter-bar-api" id="filter-bar">
+          <button class="filter-chip active" data-filter="all">All</button>
+          <button class="filter-chip" data-filter="nessie-api">nessie-api</button>
+          <button class="filter-chip" data-filter="nessie-platform">nessie-platform</button>
+          <button class="filter-chip" data-filter="nessie-web">nessie-web</button>
+          <button class="filter-chip" data-filter="graph-manipulation">graph-manipulation</button>
+          <button class="filter-chip" data-filter="relationaldb">relationaldb</button>
+          <button class="filter-chip" data-filter="npm-plugin">npm-plugin</button>
+          <button class="filter-chip" data-filter="python-plugin">python-plugin</button>
+          <button class="filter-chip" data-filter="nessie-cli">nessie-cli</button>
+        </div>
+
+        <!-- ══════════════════════════════════════════════════
+             nessie-api
+             ══════════════════════════════════════════════════ -->
+        <h2 id="nessie-api">nessie-api <a href="https://github.com/Nessie-org/nessie-api" target="_blank" style="font-size:11px;color:var(--text-3);font-family:var(--font-mono);font-weight:400">↗ github</a></h2>
+        <p>Shared models and protocols used by the platform and every plugin. This is the only import package your plugin needs.</p>
+
+        <!-- Graph -->
+        <div class="api-section" data-repo="nessie-api">
+          <div class="api-section-header" onclick="toggleSection(this)">
+            <span class="api-section-title">Graph</span>
+            <span class="api-section-sub">nessie_api.models</span>
+            <span class="api-section-arrow open">▶</span>
+          </div>
+          <div class="api-section-body open">
+            <div class="class-block">
+              <div class="class-header">
+                <span class="class-kind">class</span>
+                <span class="class-name">Graph(name: str, graph_type: GraphType = GraphType.UNDIRECTED)</span>
+              </div>
+              <div class="class-desc">The central data structure representing a graph. Holds collections of nodes and edges, and exposes methods to manipulate and query them.</div>
+              <table class="attr-table">
+                <tr><td class="attr-name">name</td><td class="attr-type">str</td><td class="attr-desc">Human-readable graph name, used as a workspace tab label.</td></tr>
+                <tr><td class="attr-name">graph_type</td><td class="attr-type">GraphType</td><td class="attr-desc">Whether the graph is DIRECTED or UNDIRECTED. Affects edge arrow rendering.</td></tr>
+                <tr><td class="attr-name">nodes</td><td class="attr-type">list[Node]</td><td class="attr-desc">Ordered list of all nodes in the graph.</td></tr>
+                <tr><td class="attr-name">edges</td><td class="attr-type">list[Edge]</td><td class="attr-desc">Ordered list of all edges in the graph.</td></tr>
+              </table>
+              <table class="method-table">
+                <thead><tr><th>Method</th><th>Returns</th><th>Description</th></tr></thead>
+                <tbody>
+                  <tr>
+                    <td class="method-sig"><span class="fn">add_node</span>(<span class="pm">node: Node</span>)</td>
+                    <td><span class="rt">None</span></td>
+                    <td class="method-desc">Append a node. Raises if a node with the same ID already exists.</td>
+                  </tr>
+                  <tr>
+                    <td class="method-sig"><span class="fn">get_node</span>(<span class="pm">node_id: str</span>)</td>
+                    <td><span class="rt">Node | None</span></td>
+                    <td class="method-desc">Look up a node by ID. Returns <code>None</code> if not found.</td>
+                  </tr>
+                  <tr>
+                    <td class="method-sig"><span class="fn">remove_node</span>(<span class="pm">node_id: str</span>)</td>
+                    <td><span class="rt">None</span></td>
+                    <td class="method-desc">Remove a node. Raises <code>ValueError</code> if the node has incident edges.</td>
+                  </tr>
+                  <tr>
+                    <td class="method-sig"><span class="fn">add_edge</span>(<span class="pm">edge: Edge</span>)</td>
+                    <td><span class="rt">None</span></td>
+                    <td class="method-desc">Append an edge. Source and target nodes must already exist in the graph.</td>
+                  </tr>
+                  <tr>
+                    <td class="method-sig"><span class="fn">get_edge</span>(<span class="pm">edge_id: str</span>)</td>
+                    <td><span class="rt">Edge | None</span></td>
+                    <td class="method-desc">Look up an edge by ID.</td>
+                  </tr>
+                  <tr>
+                    <td class="method-sig"><span class="fn">remove_edge</span>(<span class="pm">edge_id: str</span>)</td>
+                    <td><span class="rt">None</span></td>
+                    <td class="method-desc">Remove an edge by ID.</td>
+                  </tr>
+                  <tr>
+                    <td class="method-sig"><span class="fn">to_dict</span>()</td>
+                    <td><span class="rt">dict</span></td>
+                    <td class="method-desc">Serialize the graph to a JSON-serializable dict. Used by <code>nessie-web</code> to embed state in the HTML page.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- GraphType -->
+        <div class="api-section" data-repo="nessie-api">
+          <div class="api-section-header" onclick="toggleSection(this)">
+            <span class="api-section-title">GraphType</span>
+            <span class="api-section-sub">nessie_api.models — Enum</span>
+            <span class="api-section-arrow open">▶</span>
+          </div>
+          <div class="api-section-body open">
+            <div class="class-block">
+              <div class="class-header">
+                <span class="class-kind">enum</span>
+                <span class="class-name">GraphType</span>
+              </div>
+              <div class="enum-list">
+                <span class="badge badge-accent">DIRECTED</span>
+                <span class="badge badge-green">UNDIRECTED</span>
+              </div>
+              <div class="class-desc">Passed to <code>Graph()</code> at construction. Controls whether the UI renders arrowheads on edges and whether the force simulation treats edges as directed.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Node -->
+        <div class="api-section" data-repo="nessie-api">
+          <div class="api-section-header" onclick="toggleSection(this)">
+            <span class="api-section-title">Node</span>
+            <span class="api-section-sub">nessie_api.models</span>
+            <span class="api-section-arrow open">▶</span>
+          </div>
+          <div class="api-section-body open">
+            <div class="class-block">
+              <div class="class-header">
+                <span class="class-kind">class</span>
+                <span class="class-name">Node(id: str, attributes: dict[str, Attribute] = {})</span>
+              </div>
+              <div class="class-desc">A vertex in the graph. Identified by a string ID that must be unique within its graph. Holds an arbitrary dict of <code>Attribute</code> objects.</div>
+              <table class="attr-table">
+                <tr><td class="attr-name">id</td><td class="attr-type">str</td><td class="attr-desc">Unique identifier within the graph. Used in edge source/target references.</td></tr>
+                <tr><td class="attr-name">attributes</td><td class="attr-type">dict[str, Attribute]</td><td class="attr-desc">Key-value attribute store. Keys are attribute names; values are <code>Attribute</code> objects.</td></tr>
+              </table>
+              <table class="method-table">
+                <thead><tr><th>Method</th><th>Returns</th><th>Description</th></tr></thead>
+                <tbody>
+                  <tr>
+                    <td class="method-sig"><span class="fn">add_attribute</span>(<span class="pm">attr: Attribute</span>)</td>
+                    <td><span class="rt">None</span></td>
+                    <td class="method-desc">Add or overwrite an attribute. Key is <code>attr.name</code>.</td>
+                  </tr>
+                  <tr>
+                    <td class="method-sig"><span class="fn">get_attribute</span>(<span class="pm">name: str</span>)</td>
+                    <td><span class="rt">Attribute | None</span></td>
+                    <td class="method-desc">Retrieve an attribute by name. Returns <code>None</code> if absent.</td>
+                  </tr>
+                  <tr>
+                    <td class="method-sig"><span class="fn">remove_attribute</span>(<span class="pm">name: str</span>)</td>
+                    <td><span class="rt">None</span></td>
+                    <td class="method-desc">Delete an attribute by name.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Edge -->
+        <div class="api-section" data-repo="nessie-api">
+          <div class="api-section-header" onclick="toggleSection(this)">
+            <span class="api-section-title">Edge</span>
+            <span class="api-section-sub">nessie_api.models</span>
+            <span class="api-section-arrow open">▶</span>
+          </div>
+          <div class="api-section-body open">
+            <div class="class-block">
+              <div class="class-header">
+                <span class="class-kind">class</span>
+                <span class="class-name">Edge(id: str, source: Node, target: Node, attributes: dict = {})</span>
+              </div>
+              <div class="class-desc">A connection between two nodes. Source and target are live <code>Node</code> references (not IDs). Carries its own attribute store.</div>
+              <table class="attr-table">
+                <tr><td class="attr-name">id</td><td class="attr-type">str</td><td class="attr-desc">Unique identifier within the graph.</td></tr>
+                <tr><td class="attr-name">source</td><td class="attr-type">Node</td><td class="attr-desc">Origin node of the edge.</td></tr>
+                <tr><td class="attr-name">target</td><td class="attr-type">Node</td><td class="attr-desc">Destination node of the edge.</td></tr>
+                <tr><td class="attr-name">attributes</td><td class="attr-type">dict[str, Attribute]</td><td class="attr-desc">Edge metadata (e.g. relationship type, weight).</td></tr>
+              </table>
+              <table class="method-table">
+                <thead><tr><th>Method</th><th>Returns</th><th>Description</th></tr></thead>
+                <tbody>
+                  <tr>
+                    <td class="method-sig"><span class="fn">add_attribute</span>(<span class="pm">attr: Attribute</span>)</td>
+                    <td><span class="rt">None</span></td>
+                    <td class="method-desc">Add or overwrite an attribute on the edge.</td>
+                  </tr>
+                  <tr>
+                    <td class="method-sig"><span class="fn">get_attribute</span>(<span class="pm">name: str</span>)</td>
+                    <td><span class="rt">Attribute | None</span></td>
+                    <td class="method-desc">Retrieve an edge attribute by name.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Attribute -->
+        <div class="api-section" data-repo="nessie-api">
+          <div class="api-section-header" onclick="toggleSection(this)">
+            <span class="api-section-title">Attribute</span>
+            <span class="api-section-sub">nessie_api.models</span>
+            <span class="api-section-arrow open">▶</span>
+          </div>
+          <div class="api-section-body open">
+            <div class="class-block">
+              <div class="class-header">
+                <span class="class-kind">class</span>
+                <span class="class-name">Attribute(name: str, value: Any)</span>
+              </div>
+              <div class="class-desc">A named value attached to a <code>Node</code> or <code>Edge</code>. Values can be <code>str</code>, <code>int</code>, <code>float</code>, or <code>bool</code>. Type is preserved for filter comparisons — the <code>GraphManipulationPlugin</code> attempts type coercion when the filter value type differs.</div>
+              <table class="attr-table">
+                <tr><td class="attr-name">name</td><td class="attr-type">str</td><td class="attr-desc">Attribute key. Used as the left-hand side in filter expressions.</td></tr>
+                <tr><td class="attr-name">value</td><td class="attr-type">Any</td><td class="attr-desc">Attribute value. Prefer primitives for filter compatibility.</td></tr>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Action -->
+        <div class="api-section" data-repo="nessie-api">
+          <div class="api-section-header" onclick="toggleSection(this)">
+            <span class="api-section-title">Action</span>
+            <span class="api-section-sub">nessie_api.models</span>
+            <span class="api-section-arrow open">▶</span>
+          </div>
+          <div class="api-section-body open">
+            <div class="class-block">
+              <div class="class-header">
+                <span class="class-kind">class</span>
+                <span class="class-name">Action(name: str, payload: Any)</span>
+              </div>
+              <div class="class-desc">A message dispatched through the action bus. The <code>name</code> determines which plugin handler is invoked. The <code>payload</code> carries action-specific data — a dict for most actions, or a <code>Graph</code> object for <code>visualise_graph</code>.</div>
+              <table class="attr-table">
+                <tr><td class="attr-name">name</td><td class="attr-type">str</td><td class="attr-desc">Action identifier. Must match a key registered in a plugin's <code>handlers</code> dict.</td></tr>
+                <tr><td class="attr-name">payload</td><td class="attr-type">Any</td><td class="attr-desc">Action-specific data. For most actions this is a <code>dict</code>. For <code>visualise_graph</code> it is a <code>Graph</code> object directly.</td></tr>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- FilterExpression / FilterOperator -->
+        <div class="api-section" data-repo="nessie-api">
+          <div class="api-section-header" onclick="toggleSection(this)">
+            <span class="api-section-title">FilterExpression &amp; FilterOperator</span>
+            <span class="api-section-sub">nessie_api.models</span>
+            <span class="api-section-arrow open">▶</span>
+          </div>
+          <div class="api-section-body open">
+            <div class="class-block">
+              <div class="class-header">
+                <span class="class-kind">class</span>
+                <span class="class-name">FilterExpression(attr_name: str, operator: FilterOperator, value: Any)</span>
+              </div>
+              <div class="class-desc">A single filter condition. Passed in the <code>filters</code> list of a <code>filter_graph</code> action payload. The <code>GraphManipulationPlugin</code> evaluates each expression against every node's attributes.</div>
+              <table class="attr-table">
+                <tr><td class="attr-name">attr_name</td><td class="attr-type">str</td><td class="attr-desc">The node attribute key to test.</td></tr>
+                <tr><td class="attr-name">operator</td><td class="attr-type">FilterOperator</td><td class="attr-desc">The comparison operator.</td></tr>
+                <tr><td class="attr-name">value</td><td class="attr-type">Any</td><td class="attr-desc">The value to compare against. Type-coercion is attempted if types differ.</td></tr>
+              </table>
+              <table class="method-table">
+                <thead><tr><th>Method</th><th>Returns</th><th>Description</th></tr></thead>
+                <tbody>
+                  <tr>
+                    <td class="method-sig"><span class="fn">to_json</span>()</td>
+                    <td><span class="rt">dict</span></td>
+                    <td class="method-desc">Serialize to a JSON-safe dict for embedding in the rendered page state.</td>
+                  </tr>
+                  <tr>
+                    <td class="method-sig"><span class="fn">from_json</span>(<span class="pm">data: dict</span>) <span style="color:var(--text-3);font-size:9px">classmethod</span></td>
+                    <td><span class="rt">FilterExpression</span></td>
+                    <td class="method-desc">Deserialize from a dict (used when the frontend sends a filter back to the server).</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="class-block">
+              <div class="class-header">
+                <span class="class-kind">enum</span>
+                <span class="class-name">FilterOperator</span>
+              </div>
+              <div class="enum-list">
+                <span class="badge badge-accent">EQ &nbsp;==</span>
+                <span class="badge badge-accent">NEQ !=</span>
+                <span class="badge badge-accent">LT &nbsp;&lt;</span>
+                <span class="badge badge-accent">LTE &lt;=</span>
+                <span class="badge badge-accent">GT &nbsp;&gt;</span>
+                <span class="badge badge-accent">GTE &gt;=</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ConsoleMessage / ConsoleMessageType -->
+        <div class="api-section" data-repo="nessie-api">
+          <div class="api-section-header" onclick="toggleSection(this)">
+            <span class="api-section-title">ConsoleMessage &amp; ConsoleMessageType</span>
+            <span class="api-section-sub">nessie_api.models</span>
+            <span class="api-section-arrow open">▶</span>
+          </div>
+          <div class="api-section-body open">
+            <div class="class-block">
+              <div class="class-header">
+                <span class="class-kind">class</span>
+                <span class="class-name">ConsoleMessage(message: str, type: ConsoleMessageType)</span>
+              </div>
+              <div class="class-desc">A message displayed in the browser's console panel. Created via <code>context.add_console_message_at()</code> or the <code>add_console_message</code> action.</div>
+              <table class="attr-table">
+                <tr><td class="attr-name">message</td><td class="attr-type">str</td><td class="attr-desc">The text content displayed in the console.</td></tr>
+                <tr><td class="attr-name">type</td><td class="attr-type">ConsoleMessageType</td><td class="attr-desc">Controls text color in the UI.</td></tr>
+              </table>
+              <table class="method-table">
+                <thead><tr><th>Method</th><th>Returns</th><th>Description</th></tr></thead>
+                <tbody>
+                  <tr>
+                    <td class="method-sig"><span class="fn">to_json</span>()</td>
+                    <td><span class="rt">dict</span></td>
+                    <td class="method-desc">Serialize for embedding in the rendered page state.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="class-block">
+              <div class="class-header">
+                <span class="class-kind">enum</span>
+                <span class="class-name">ConsoleMessageType</span>
+              </div>
+              <div class="enum-list">
+                <span class="badge badge-green">OK</span>
+                <span class="badge badge-red">ERROR</span>
+                <span class="badge" style="background:var(--bg-active);color:var(--text-2)">INFO</span>
+                <span class="badge badge-amber">WARN</span>
+                <span class="badge badge-accent">INPUT</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Plugin decorator -->
+        <div class="api-section" data-repo="nessie-api">
+          <div class="api-section-header" onclick="toggleSection(this)">
+            <span class="api-section-title">@plugin decorator &amp; SetupRequirementType</span>
+            <span class="api-section-sub">nessie_api.models</span>
+            <span class="api-section-arrow open">▶</span>
+          </div>
+          <div class="api-section-body open">
+            <div class="class-block">
+              <div class="class-header">
+                <span class="class-kind">decorator</span>
+                <span class="class-name">@plugin(name: str, verbose: bool = False)</span>
+              </div>
+              <div class="class-desc">Wraps a factory function that returns a plugin descriptor dict. The decorator creates a <code>Plugin</code> instance with the given name, parses the returned dict, and wires up the handler functions. The decorated function becomes callable and returns the <code>Plugin</code> instance.</div>
+              <pre style="margin:8px 16px 12px;"><code><span class="dec">@plugin</span>(<span class="str">"My Plugin"</span>)
+<span class="kw">def</span> <span class="fn">my_plugin</span>():
+    <span class="kw">return</span> {
+        <span class="str">"handlers"</span>:      {<span class="str">"action_name"</span>: handler_fn},
+        <span class="str">"requires"</span>:      [<span class="str">"other_action"</span>],
+        <span class="str">"setup_requires"</span>: {<span class="str">"Key"</span>: <span class="cls">SetupRequirementType</span>.STRING},
+    }</code></pre>
+            </div>
+            <div class="class-block">
+              <div class="class-header">
+                <span class="class-kind">enum</span>
+                <span class="class-name">SetupRequirementType</span>
+              </div>
+              <div class="class-desc">Defines the type of each setup field shown in the plugin picker UI when the user opens a new workspace.</div>
+              <div class="enum-list">
+                <span class="badge badge-accent">STRING</span>
+                <span class="badge badge-green">BOOLEAN</span>
+                <span class="badge badge-amber">NUMBER</span>
+                <span class="badge" style="background:var(--accent-dim);color:var(--accent)">FILE</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Context Protocol -->
+        <div class="api-section" data-repo="nessie-api">
+          <div class="api-section-header" onclick="toggleSection(this)">
+            <span class="api-section-title">Context (protocol)</span>
+            <span class="api-section-sub">nessie_api.protocols</span>
+            <span class="api-section-arrow open">▶</span>
+          </div>
+          <div class="api-section-body open">
+            <div class="class-block">
+              <div class="class-header">
+                <span class="class-kind">protocol</span>
+                <span class="class-name">Context</span>
+              </div>
+              <div class="class-desc">Abstract interface received by every plugin handler as its second argument. Provides controlled access to platform state. The concrete implementation lives in <code>nessie-platform</code>. Plugin authors should only type-hint against this protocol.</div>
+              <table class="method-table">
+                <thead><tr><th>Method</th><th>Returns</th><th>Description</th></tr></thead>
+                <tbody>
+                  <tr><td class="method-sig"><span class="fn">get_workspace_count</span>()</td><td><span class="rt">int</span></td><td class="method-desc">Total number of open workspace tabs. Always ≥ 1 after setup.</td></tr>
+                  <tr><td class="method-sig"><span class="fn">get_active_workspace_index</span>()</td><td><span class="rt">int | None</span></td><td class="method-desc">Index of the currently focused workspace tab.</td></tr>
+                  <tr><td class="method-sig"><span class="fn">set_active_workspace_index</span>(<span class="pm">index: int</span>)</td><td><span class="rt">None</span></td><td class="method-desc">Switch the active workspace to the given index.</td></tr>
+                  <tr><td class="method-sig"><span class="fn">add_workspace</span>(<span class="pm">graph: Graph</span>)</td><td><span class="rt">None</span></td><td class="method-desc">Open a new workspace tab with the given graph. Sets it as active.</td></tr>
+                  <tr><td class="method-sig"><span class="fn">close_workspace_at</span>(<span class="pm">index: int</span>)</td><td><span class="rt">None</span></td><td class="method-desc">Close the workspace at the given index.</td></tr>
+                  <tr><td class="method-sig"><span class="fn">get_graph_at</span>(<span class="pm">index: int</span>)</td><td><span class="rt">Graph</span></td><td class="method-desc">Return the currently displayed (filtered) graph at the given workspace index.</td></tr>
+                  <tr><td class="method-sig"><span class="fn">get_full_graph_at</span>(<span class="pm">index: int</span>)</td><td><span class="rt">Graph</span></td><td class="method-desc">Return the unfiltered source graph at the given workspace index.</td></tr>
+                  <tr><td class="method-sig"><span class="fn">set_graph_at</span>(<span class="pm">index: int, graph: Graph</span>)</td><td><span class="rt">None</span></td><td class="method-desc">Replace the displayed (filtered) graph at a workspace.</td></tr>
+                  <tr><td class="method-sig"><span class="fn">set_full_graph_at</span>(<span class="pm">index: int, graph: Graph</span>)</td><td><span class="rt">None</span></td><td class="method-desc">Replace the source graph at a workspace (resets filters).</td></tr>
+                  <tr><td class="method-sig"><span class="fn">get_visualised_graph_at</span>(<span class="pm">index: int</span>)</td><td><span class="rt">str</span></td><td class="method-desc">Call the active visualizer plugin and return the HTML string for the graph at the given index.</td></tr>
+                  <tr><td class="method-sig"><span class="fn">get_visualiser_name_at</span>(<span class="pm">index: int</span>)</td><td><span class="rt">str</span></td><td class="method-desc">Return the name of the active visualizer plugin for a workspace.</td></tr>
+                  <tr><td class="method-sig"><span class="fn">set_visualiser_at</span>(<span class="pm">index: int, name: str</span>)</td><td><span class="rt">None</span></td><td class="method-desc">Switch the active visualizer plugin for a workspace.</td></tr>
+                  <tr><td class="method-sig"><span class="fn">get_active_filters_at</span>(<span class="pm">index: int</span>)</td><td><span class="rt">list[FilterExpression]</span></td><td class="method-desc">Return the list of active filter expressions for a workspace.</td></tr>
+                  <tr><td class="method-sig"><span class="fn">add_filter_at</span>(<span class="pm">index: int, expr: FilterExpression</span>)</td><td><span class="rt">None</span></td><td class="method-desc">Push a filter expression onto a workspace's filter stack.</td></tr>
+                  <tr><td class="method-sig"><span class="fn">remove_filter_at</span>(<span class="pm">index: int, expr: FilterExpression</span>)</td><td><span class="rt">None</span></td><td class="method-desc">Remove a specific filter expression from a workspace.</td></tr>
+                  <tr><td class="method-sig"><span class="fn">clear_filters_at</span>(<span class="pm">index: int</span>)</td><td><span class="rt">None</span></td><td class="method-desc">Remove all filter expressions from a workspace.</td></tr>
+                  <tr><td class="method-sig"><span class="fn">get_search_at</span>(<span class="pm">index: int</span>)</td><td><span class="rt">str</span></td><td class="method-desc">Return the current full-text search query for a workspace.</td></tr>
+                  <tr><td class="method-sig"><span class="fn">set_search_at</span>(<span class="pm">index: int, query: str</span>)</td><td><span class="rt">None</span></td><td class="method-desc">Update the search query for a workspace.</td></tr>
+                  <tr><td class="method-sig"><span class="fn">get_console_messages_at</span>(<span class="pm">index: int</span>)</td><td><span class="rt">list[ConsoleMessage]</span></td><td class="method-desc">Return all console messages for a workspace.</td></tr>
+                  <tr><td class="method-sig"><span class="fn">add_console_message_at</span>(<span class="pm">index: int, msg: ConsoleMessage</span>)</td><td><span class="rt">None</span></td><td class="method-desc">Append a console message to a workspace's console log.</td></tr>
+                  <tr><td class="method-sig"><span class="fn">clear_console_messages_at</span>(<span class="pm">index: int</span>)</td><td><span class="rt">None</span></td><td class="method-desc">Clear all console messages from a workspace.</td></tr>
+                  <tr><td class="method-sig"><span class="fn">perform_action</span>(<span class="pm">action: Action, plugin_name: str | None = None</span>)</td><td><span class="rt">Any</span></td><td class="method-desc">Dispatch an action to the best-matching plugin. If <code>plugin_name</code> is given, route to that specific plugin. Returns the handler's return value.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- NoAvailablePluginError -->
+        <div class="api-section" data-repo="nessie-api">
+          <div class="api-section-header" onclick="toggleSection(this)">
+            <span class="api-section-title">NoAvailablePluginError</span>
+            <span class="api-section-sub">nessie_api.models</span>
+            <span class="api-section-arrow open">▶</span>
+          </div>
+          <div class="api-section-body open">
+            <div class="class-block">
+              <div class="class-header">
+                <span class="class-kind">exception</span>
+                <span class="class-name">NoAvailablePluginError(message: str)</span>
+              </div>
+              <div class="class-desc">Raised by <code>PluginManager.get_plugin()</code> when no plugin is registered for the requested action name. Inherits from <code>Exception</code>.</div>
+            </div>
+          </div>
+        </div>
+
+
+        <!-- ══════════════════════════════════════════════════
+             nessie-platform
+             ══════════════════════════════════════════════════ -->
+        <h2 id="nessie-platform">nessie-platform <a href="https://github.com/Nessie-org/Nessie" target="_blank" style="font-size:11px;color:var(--text-3);font-family:var(--font-mono);font-weight:400">↗ github</a></h2>
+        <p>Runtime orchestration layer. Manages plugin lifecycle, workspace state, and HTTP-facing entry points.</p>
+
+        <!-- Platform -->
+        <div class="api-section" data-repo="nessie-platform">
+          <div class="api-section-header" onclick="toggleSection(this)">
+            <span class="api-section-title">Platform</span>
+            <span class="api-section-sub">nessie_platform.platform</span>
+            <span class="api-section-arrow open">▶</span>
+          </div>
+          <div class="api-section-body open">
+            <div class="class-block">
+              <div class="class-header">
+                <span class="class-kind">class</span>
+                <span class="class-name">Platform()</span>
+              </div>
+              <div class="class-desc">Top-level entry point for web servers. Instantiate once at startup. Internally creates a <code>PluginManager</code>, a <code>WorkspaceManager</code>, runs plugin discovery, and registers the built-in <code>nessie-platform</code> plugin.</div>
+              <table class="method-table">
+                <thead><tr><th>Method</th><th>Returns</th><th>Description</th></tr></thead>
+                <tbody>
+                  <tr>
+                    <td class="method-sig"><span class="fn">index</span>()</td>
+                    <td><span class="rt">str</span></td>
+                    <td class="method-desc">Render and return the complete application HTML for the current state. Calls the <code>render</code> action internally. Called on every GET request.</td>
+                  </tr>
+                  <tr>
+                    <td class="method-sig"><span class="fn">perform_action</span>(<span class="pm">action_name: str, payload: dict, plugin_name: str | None = None</span>)</td>
+                    <td><span class="rt">str</span></td>
+                    <td class="method-desc">Execute a named action with the given payload, then re-render and return the HTML. Called on every POST <code>/perform-action</code> request. If <code>plugin_name</code> is given, routes to that specific plugin.</td>
+                  </tr>
+                  <tr>
+                    <td class="method-sig"><span class="fn">get_plugins</span>(<span class="pm">action_name: str</span>)</td>
+                    <td><span class="rt">list[PluginDTO]</span></td>
+                    <td class="method-desc">Return all plugins that handle the given action. Called by the GET <code>/plugins</code> endpoint to populate the UI plugin picker.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- PluginManager -->
+        <div class="api-section" data-repo="nessie-platform">
+          <div class="api-section-header" onclick="toggleSection(this)">
+            <span class="api-section-title">PluginManager</span>
+            <span class="api-section-sub">nessie_platform.plugin_manager</span>
+            <span class="api-section-arrow open">▶</span>
+          </div>
+          <div class="api-section-body open">
+            <div class="class-block">
+              <div class="class-header">
+                <span class="class-kind">class</span>
+                <span class="class-name">PluginManager(verbose: bool = False)</span>
+              </div>
+              <div class="class-desc">Discovers, stores, and dispatches plugins. Maps action names to lists of plugin objects. Internally stores <code>dict[str, list[Plugin]]</code>.</div>
+              <table class="method-table">
+                <thead><tr><th>Method</th><th>Returns</th><th>Description</th></tr></thead>
+                <tbody>
+                  <tr>
+                    <td class="method-sig"><span class="fn">discover_plugins</span>()</td>
+                    <td><span class="rt">None</span></td>
+                    <td class="method-desc">Load all Python entry points in the <code>nessie_plugins</code> group, instantiate each plugin, and call <code>register_plugin()</code>.</td>
+                  </tr>
+                  <tr>
+                    <td class="method-sig"><span class="fn">register_plugin</span>(<span class="pm">plugin: Plugin</span>)</td>
+                    <td><span class="rt">None</span></td>
+                    <td class="method-desc">Register a plugin instance. Indexes it under each action name in its <code>provided_actions</code> list.</td>
+                  </tr>
+                  <tr>
+                    <td class="method-sig"><span class="fn">get_plugin</span>(<span class="pm">action_name: str, prioritization: bool = False</span>)</td>
+                    <td><span class="rt">Plugin</span></td>
+                    <td class="method-desc">Return the first (or prioritized) plugin that handles the action. Raises <code>NoAvailablePluginError</code> if none found.</td>
+                  </tr>
+                  <tr>
+                    <td class="method-sig"><span class="fn">get_specific_plugin</span>(<span class="pm">plugin_name: str, action_name: str</span>)</td>
+                    <td><span class="rt">Plugin</span></td>
+                    <td class="method-desc">Return a specific named plugin for an action. Raises <code>NoAvailablePluginError</code> if not found.</td>
+                  </tr>
+                  <tr>
+                    <td class="method-sig"><span class="fn">get_available_plugins</span>(<span class="pm">action_name: str | None = None</span>)</td>
+                    <td><span class="rt">list[Plugin]</span></td>
+                    <td class="method-desc">Return all plugins for an action, or all registered plugins if <code>action_name</code> is <code>None</code>.</td>
+                  </tr>
+                  <tr>
+                    <td class="method-sig"><span class="fn">check_deps</span>()</td>
+                    <td><span class="rt">None</span></td>
+                    <td class="method-desc">Verify all plugin dependencies are satisfied. Raises <code>UnsatisfiedDependencyError</code> if any plugin's <code>requires</code> action is not provided by any registered plugin.</td>
+                  </tr>
+                  <tr>
+                    <td class="method-sig"><span class="fn">get_unsatisfied_deps</span>()</td>
+                    <td><span class="rt">dict[str, list[str]] | None</span></td>
+                    <td class="method-desc">Return a mapping of unsatisfied action → list of plugins that require it. Returns <code>None</code> if all deps satisfied.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- WorkspaceManager -->
+        <div class="api-section" data-repo="nessie-platform">
+          <div class="api-section-header" onclick="toggleSection(this)">
+            <span class="api-section-title">WorkspaceManager</span>
+            <span class="api-section-sub">nessie_platform.workspace_manager</span>
+            <span class="api-section-arrow open">▶</span>
+          </div>
+          <div class="api-section-body open">
+            <div class="class-block">
+              <div class="class-header">
+                <span class="class-kind">class</span>
+                <span class="class-name">WorkspaceManager()</span>
+              </div>
+              <div class="class-desc">Manages the ordered list of open workspaces and tracks which one is active. Supports integer indexing (<code>manager[i]</code>) and <code>len()</code>.</div>
+              <table class="attr-table">
+                <tr><td class="attr-name">active_workspace_index</td><td class="attr-type">int | None</td><td class="attr-desc">Read/write property. Raises <code>IndexError</code> if set to an out-of-range value.</td></tr>
+              </table>
+              <table class="method-table">
+                <thead><tr><th>Method</th><th>Returns</th><th>Description</th></tr></thead>
+                <tbody>
+                  <tr>
+                    <td class="method-sig"><span class="fn">add_workspace</span>(<span class="pm">workspace: Workspace</span>)</td>
+                    <td><span class="rt">None</span></td>
+                    <td class="method-desc">Append a workspace and set it as active.</td>
+                  </tr>
+                  <tr>
+                    <td class="method-sig"><span class="fn">remove_workspace_by_index</span>(<span class="pm">index: int</span>)</td>
+                    <td><span class="rt">None</span></td>
+                    <td class="method-desc">Remove the workspace at the given index. Active index is updated to the last remaining workspace, or <code>None</code> if none remain.</td>
+                  </tr>
+                  <tr>
+                    <td class="method-sig"><span class="fn">__getitem__</span>(<span class="pm">key: int</span>)</td>
+                    <td><span class="rt">Workspace</span></td>
+                    <td class="method-desc">Integer index access. Raises <code>IndexError</code> for out-of-range keys.</td>
+                  </tr>
+                  <tr>
+                    <td class="method-sig"><span class="fn">__len__</span>()</td>
+                    <td><span class="rt">int</span></td>
+                    <td class="method-desc">Number of open workspaces.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- PluginDTO -->
+        <div class="api-section" data-repo="nessie-platform">
+          <div class="api-section-header" onclick="toggleSection(this)">
+            <span class="api-section-title">PluginDTO</span>
+            <span class="api-section-sub">nessie_platform.plugin_dto</span>
+            <span class="api-section-arrow open">▶</span>
+          </div>
+          <div class="api-section-body open">
+            <div class="class-block">
+              <div class="class-header">
+                <span class="class-kind">class</span>
+                <span class="class-name">PluginDTO(name: str, setup: dict[str, SetupRequirementType])</span>
+              </div>
+              <div class="class-desc">Lightweight serializable representation of a plugin sent to the browser via <code>GET /plugins</code>. The frontend uses this to populate the plugin picker and build the setup form.</div>
+              <table class="attr-table">
+                <tr><td class="attr-name">name</td><td class="attr-type">str</td><td class="attr-desc">Plugin display name.</td></tr>
+                <tr><td class="attr-name">requirements</td><td class="attr-type">dict</td><td class="attr-desc">Maps setup field names to their <code>SetupRequirementType</code>.</td></tr>
+              </table>
+              <table class="method-table">
+                <thead><tr><th>Method</th><th>Returns</th><th>Description</th></tr></thead>
+                <tbody>
+                  <tr>
+                    <td class="method-sig"><span class="fn">to_dict</span>()</td>
+                    <td><span class="rt">dict</span></td>
+                    <td class="method-desc">Serialize to JSON-safe dict for the HTTP response. Converts <code>SetupRequirementType</code> enums to their string values.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Platform built-in actions -->
+        <div class="api-section" data-repo="nessie-platform">
+          <div class="api-section-header" onclick="toggleSection(this)">
+            <span class="api-section-title">Built-in Platform Actions</span>
+            <span class="api-section-sub">nessie_platform.actions — nessie_platform.constants</span>
+            <span class="api-section-arrow open">▶</span>
+          </div>
+          <div class="api-section-body open">
+            <div class="class-desc" style="padding:10px 16px;">
+              The platform registers its own handlers for workspace management, filtering, console, search, and visualization switching. All constants are defined in <code>nessie_platform.constants</code>.
+            </div>
+            <table class="method-table">
+              <thead><tr><th>Constant</th><th>Value (action name)</th><th>Handler</th></tr></thead>
+              <tbody>
+                <tr><td class="method-sig">APPLY_FILTERS</td><td><code>"apply_filters"</code></td><td class="method-desc">Re-filter active workspace graph using current filters + search.</td></tr>
+                <tr><td class="method-sig">ADD_FILTER</td><td><code>"add_filter"</code></td><td class="method-desc">Push a <code>FilterExpression</code> and re-apply.</td></tr>
+                <tr><td class="method-sig">REMOVE_FILTER</td><td><code>"remove_filter"</code></td><td class="method-desc">Pop a specific filter and re-apply.</td></tr>
+                <tr><td class="method-sig">CLEAR_FILTERS</td><td><code>"clear_filters"</code></td><td class="method-desc">Clear all filters; restore full graph.</td></tr>
+                <tr><td class="method-sig">SEARCH</td><td><code>"search"</code></td><td class="method-desc">Set search query and re-apply filters.</td></tr>
+                <tr><td class="method-sig">OPEN_WORKSPACE</td><td><code>"open_workspace"</code></td><td class="method-desc">Load a graph via datasource and add a new workspace tab.</td></tr>
+                <tr><td class="method-sig">SWITCH_WORKSPACE</td><td><code>"switch_workspace"</code></td><td class="method-desc">Change active workspace by index.</td></tr>
+                <tr><td class="method-sig">CLOSE_WORKSPACE</td><td><code>"close_workspace"</code></td><td class="method-desc">Remove a workspace tab by index.</td></tr>
+                <tr><td class="method-sig">CHANGE_VISUALIZER</td><td><code>"change_visualizer"</code></td><td class="method-desc">Switch active visualizer plugin by name.</td></tr>
+                <tr><td class="method-sig">ADD_CONSOLE_MESSAGE</td><td><code>"add_console_message"</code></td><td class="method-desc">Append a <code>ConsoleMessage</code> to the active workspace.</td></tr>
+                <tr><td class="method-sig">CLEAR_CONSOLE</td><td><code>"clear_console"</code></td><td class="method-desc">Clear all console messages from the active workspace.</td></tr>
+                <tr><td class="method-sig">LOAD_GRAPH</td><td><code>"load_graph"</code></td><td class="method-desc">Dispatched to datasource plugins.</td></tr>
+                <tr><td class="method-sig">FILTER_GRAPH</td><td><code>"filter_graph"</code></td><td class="method-desc">Dispatched to filter/manipulation plugins.</td></tr>
+                <tr><td class="method-sig">VISUALIZE_GRAPH</td><td><code>"visualise_graph"</code></td><td class="method-desc">Dispatched to visualizer plugins.</td></tr>
+                <tr><td class="method-sig">RENDER_UI</td><td><code>"render"</code></td><td class="method-desc">Dispatched to the web UI plugin.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+
+        <!-- ══════════════════════════════════════════════════
+             nessie-web
+             ══════════════════════════════════════════════════ -->
+        <h2 id="nessie-web">nessie-web <a href="https://github.com/Nessie-org/nessie-web" target="_blank" style="font-size:11px;color:var(--text-3);font-family:var(--font-mono);font-weight:400">↗ github</a></h2>
+
+        <div class="api-section" data-repo="nessie-web">
+          <div class="api-section-header" onclick="toggleSection(this)">
+            <span class="api-section-title">render() — nessie_web.render</span>
+            <span class="api-section-sub">nessie_web.render</span>
+            <span class="api-section-arrow open">▶</span>
+          </div>
+          <div class="api-section-body open">
+            <div class="class-block">
+              <div class="class-header">
+                <span class="class-kind">function</span>
+                <span class="class-name">render(adapter: Context) → str</span>
+              </div>
+              <div class="class-desc">
+                Core rendering function. Reads the complete workspace state from <code>adapter</code> (Context), inlines all CSS and JS from <code>_static/</code>, calls <code>adapter.get_visualised_graph_at(i)</code> for the active workspace, and renders the <code>base.html.jinja2</code> template into a complete HTML document string.
+                <br><br>Called by the <code>nessie_web_plugin_handler</code> which is registered as the <code>render</code> action handler.
+              </div>
+              <table class="attr-table">
+                <tr><td class="attr-name">adapter</td><td class="attr-type">Context</td><td class="attr-desc">Platform context — the only source of state for the render.</td></tr>
+              </table>
+            </div>
+            <div class="class-block">
+              <div class="class-header">
+                <span class="class-kind">plugin</span>
+                <span class="class-name">nessie_web_plugin()</span>
+              </div>
+              <div class="class-desc">Decorated with <code>@plugin("Nessie Web")</code>. Registers the <code>render</code> action handler. Entry point: <code>nessie_web_plugin = "nessie_web:nessie_web_plugin"</code>.</div>
+            </div>
+          </div>
+        </div>
+
+
+        <!-- ══════════════════════════════════════════════════
+             graph-manipulation
+             ══════════════════════════════════════════════════ -->
+        <h2 id="graph-manipulation">nessie-graph-manipulation-plugin <a href="https://github.com/Nessie-org/nessie-graph-manipulation-plugin" target="_blank" style="font-size:11px;color:var(--text-3);font-family:var(--font-mono);font-weight:400">↗ github</a></h2>
+
+        <div class="api-section" data-repo="graph-manipulation">
+          <div class="api-section-header" onclick="toggleSection(this)">
+            <span class="api-section-title">graph_manipulation_plugin</span>
+            <span class="api-section-sub">nessie_graph_manipulation_plugin</span>
+            <span class="api-section-arrow open">▶</span>
+          </div>
+          <div class="api-section-body open">
+            <div class="class-block">
+              <div class="class-header"><span class="class-kind">plugin</span><span class="class-name">graph_manipulation_plugin()</span></div>
+              <div class="class-desc">Registered as <code>"GraphManipulationPlugin"</code>. Handles the <code>filter_graph</code> action.</div>
+            </div>
+            <div class="class-block">
+              <div class="class-header"><span class="class-kind">function</span><span class="class-name">_handle_filter_graph(action: Action, context: Context) → Graph</span></div>
+              <div class="class-desc">Applies a list of <code>FilterExpression</code> objects against node attributes in sequence, then applies a free-text search query. Returns a new <code>Graph</code> containing only matching nodes and the edges between them.</div>
+              <table class="attr-table">
+                <tr><td class="attr-name">action.payload["graph"]</td><td class="attr-type">Graph</td><td class="attr-desc">The source graph to filter.</td></tr>
+                <tr><td class="attr-name">action.payload["filters"]</td><td class="attr-type">list[FilterExpression]</td><td class="attr-desc">Filter rules applied in order. Default: <code>[]</code>.</td></tr>
+                <tr><td class="attr-name">action.payload["search"]</td><td class="attr-type">str</td><td class="attr-desc">Full-text query matched (case-insensitive) against attribute names and values. Default: <code>""</code>.</td></tr>
+              </table>
+            </div>
+          </div>
+        </div>
+
+
+        <!-- ══════════════════════════════════════════════════
+             relationaldb
+             ══════════════════════════════════════════════════ -->
+        <h2 id="relationaldb">nessie-relationaldb-datasource-plugin <a href="https://github.com/Nessie-org/nessie-relationaldb-datasource-plugin" target="_blank" style="font-size:11px;color:var(--text-3);font-family:var(--font-mono);font-weight:400">↗ github</a></h2>
+
+        <div class="api-section" data-repo="relationaldb">
+          <div class="api-section-header" onclick="toggleSection(this)">
+            <span class="api-section-title">relational_db_plugin &amp; load_graph</span>
+            <span class="api-section-sub">nessie_relationaldb_datasource_plugin</span>
+            <span class="api-section-arrow open">▶</span>
+          </div>
+          <div class="api-section-body open">
+            <div class="class-block">
+              <div class="class-header"><span class="class-kind">plugin</span><span class="class-name">relational_db_plugin()</span></div>
+              <div class="class-desc">Registered as <code>"SQLite Relational DB"</code>. Handles <code>load_graph</code>. Setup fields: <code>Database Path</code> (STRING), <code>Is Directed</code> (BOOLEAN).</div>
+            </div>
+            <div class="class-block">
+              <div class="class-header"><span class="class-kind">function</span><span class="class-name">load_graph(action: Action, context: Context) → Graph</span></div>
+              <div class="class-desc">Opens the SQLite database at <code>action.payload["Database Path"]</code>, iterates all tables, creates one node per row (ID = <code>tablename_pkvalue</code>), adds all column values as attributes plus a <code>_table</code> attribute, then creates one edge per foreign-key reference with a <code>_relation</code> attribute.</div>
+            </div>
+            <div class="class-block">
+              <div class="class-header"><span class="class-kind">function</span><span class="class-name">_validate_db_path(db_path: str) → str</span></div>
+              <div class="class-desc">Check existence and file extension (<code>.db</code>, <code>.sqlite</code>, <code>.sqlite3</code>). Raises <code>FileNotFoundError</code> or <code>ValueError</code>.</div>
+            </div>
+            <div class="class-block">
+              <div class="class-header"><span class="class-kind">function</span><span class="class-name">_parse(db_path: str, graph_type: GraphType) → Graph</span></div>
+              <div class="class-desc">Core parsing logic. Opens the DB in read-only mode, reads PRAGMA <code>table_info</code> and <code>foreign_key_list</code> for each table, then builds nodes in batches of 1000 rows.</div>
+            </div>
+          </div>
+        </div>
+
+
+        <!-- ══════════════════════════════════════════════════
+             npm plugin
+             ══════════════════════════════════════════════════ -->
+        <h2 id="npm-plugin">nessie-npm-dependencies-plugin <a href="https://github.com/Nessie-org/nessie-npm-dependencies-plugin" target="_blank" style="font-size:11px;color:var(--text-3);font-family:var(--font-mono);font-weight:400">↗ github</a></h2>
+
+        <div class="api-section" data-repo="npm-plugin">
+          <div class="api-section-header" onclick="toggleSection(this)">
+            <span class="api-section-title">npm_dependencies_plugin &amp; async crawler</span>
+            <span class="api-section-sub">nessie_npm_dependencies_plugin</span>
+            <span class="api-section-arrow open">▶</span>
+          </div>
+          <div class="api-section-body open">
+            <div class="class-block">
+              <div class="class-header"><span class="class-kind">plugin</span><span class="class-name">npm_dependencies_plugin()</span></div>
+              <div class="class-desc">Registered as <code>"NPM Package Dependencies"</code>. Handles <code>load_graph</code>. Setup field: <code>Package Name</code> (STRING).</div>
+            </div>
+            <div class="class-block">
+              <div class="class-header"><span class="class-kind">function</span><span class="class-name">load_graph(action: Action, context: Context) → Graph</span></div>
+              <div class="class-desc">Calls <code>asyncio.run(build_dependency_graph(action.payload["Package Name"]))</code> and returns the resulting directed graph.</div>
+            </div>
+            <div class="class-block">
+              <div class="class-header"><span class="class-kind">async function</span><span class="class-name">build_dependency_graph(root_package: str, max_packages: int = 500) → Graph</span></div>
+              <div class="class-desc">Crawls the npm registry starting from <code>root_package</code>. Uses an <code>asyncio.Queue</code> and up to <code>MAX_CONCURRENCY</code> (default 30) async workers. Each worker calls <code>fetch_package()</code>, extracts dependencies, and enqueues new packages. Stops when the queue is empty or <code>max_packages</code> nodes have been visited.</div>
+            </div>
+            <div class="class-block">
+              <div class="class-header"><span class="class-kind">async function</span><span class="class-name">fetch_package(session, package: str) → tuple[dict, dict] | None</span></div>
+              <div class="class-desc">Fetches <code>https://registry.npmjs.org/{package}</code>, extracts the <code>latest</code> version's dependencies dict and metadata (<code>version</code>, <code>description</code>, <code>license</code>). Returns <code>None</code> on any network or parsing error.</div>
+            </div>
+          </div>
+        </div>
+
+
+        <!-- ══════════════════════════════════════════════════
+             python plugin
+             ══════════════════════════════════════════════════ -->
+        <h2 id="python-plugin">nessie-python-datasource-plugin <a href="https://github.com/Nessie-org/nessie-python-datasource-plugin" target="_blank" style="font-size:11px;color:var(--text-3);font-family:var(--font-mono);font-weight:400">↗ github</a></h2>
+
+        <div class="api-section" data-repo="python-plugin">
+          <div class="api-section-header" onclick="toggleSection(this)">
+            <span class="api-section-title">get_plugin_data &amp; python_file_to_graph</span>
+            <span class="api-section-sub">nessie_python_datasource_plugin</span>
+            <span class="api-section-arrow open">▶</span>
+          </div>
+          <div class="api-section-body open">
+            <div class="class-block">
+              <div class="class-header"><span class="class-kind">plugin</span><span class="class-name">get_plugin_data()</span></div>
+              <div class="class-desc">Registered as <code>"Python sourcing plugin"</code>. Handles <code>load_graph</code>. Setup field: <code>Python file path</code> (STRING).</div>
+            </div>
+            <div class="class-block">
+              <div class="class-header"><span class="class-kind">function</span><span class="class-name">python_file_to_graph(action: Action, context: Context) → Graph</span></div>
+              <div class="class-desc">Reads the Python file at <code>action.payload["Python file path"]</code>, parses it with <code>ast.parse()</code>, and walks the AST with a <code>ParentVisitor</code>. Creates nodes for classes (<code>class:Name</code>), functions (<code>func:Name</code>), and a module node (<code>module:filename</code>). Creates edges for contains (<code>method</code>, <code>function</code>, <code>nested_class</code>) and call-site (<code>calls</code>) relationships.</div>
+            </div>
+            <div class="class-block">
+              <div class="class-header"><span class="class-kind">class</span><span class="class-name">ParentVisitor(ast.NodeVisitor)</span></div>
+              <div class="class-desc">Internal AST visitor. Tracks current class and function scope. Overrides <code>visit_ClassDef</code>, <code>visit_FunctionDef</code>, and <code>visit_Call</code> to build the graph incrementally.</div>
+            </div>
+          </div>
+        </div>
+
+
+        <!-- ══════════════════════════════════════════════════
+             nessie-cli plugin
+             ══════════════════════════════════════════════════ -->
+        <h2 id="nessie-cli">nessie-cli (plugin) <a href="https://github.com/Nessie-org/nessie-cli" target="_blank" style="font-size:11px;color:var(--text-3);font-family:var(--font-mono);font-weight:400">↗ github</a></h2>
+
+        <div class="api-section" data-repo="nessie-cli">
+          <div class="api-section-header" onclick="toggleSection(this)">
+            <span class="api-section-title">Interpreter</span>
+            <span class="api-section-sub">nessie_cli.interpreter</span>
+            <span class="api-section-arrow open">▶</span>
+          </div>
+          <div class="api-section-body open">
+            <div class="class-block">
+              <div class="class-header"><span class="class-kind">class</span><span class="class-name">Interpreter(context: Context, verbose: bool = False)</span></div>
+              <div class="class-desc">Parses and executes Nessie CLI command strings using the textX grammar defined in <code>nessie_cli.tx</code>. Dispatches to handler methods by command+subcommand.</div>
+              <table class="method-table">
+                <thead><tr><th>Method</th><th>Description</th></tr></thead>
+                <tbody>
+                  <tr><td class="method-sig"><span class="fn">execute_command</span>(<span class="pm">command: str</span>)</td><td class="method-desc">Parse one command string and invoke the appropriate <code>_execute_*</code> method.</td></tr>
+                  <tr><td class="method-sig"><span class="fn">interpret</span>(<span class="pm">commands: list[str]</span>)</td><td class="method-desc">Execute a list of command strings in order.</td></tr>
+                  <tr><td class="method-sig"><span class="fn">_execute_create_node</span></td><td class="method-desc">Handles <code>create node --id X --property k=v …</code>. Creates a <code>Node</code> and adds it to the full graph, then calls <code>apply_filters</code>.</td></tr>
+                  <tr><td class="method-sig"><span class="fn">_execute_create_edge</span></td><td class="method-desc">Handles <code>create edge src tgt --id X</code>. Looks up source and target nodes by ID, creates an <code>Edge</code>.</td></tr>
+                  <tr><td class="method-sig"><span class="fn">_execute_edit_node</span></td><td class="method-desc">Handles <code>edit node --id X --ch_prop k=v --del_prop k</code>.</td></tr>
+                  <tr><td class="method-sig"><span class="fn">_execute_edit_edge</span></td><td class="method-desc">Handles <code>edit edge --id X --ch_prop k=v</code>.</td></tr>
+                  <tr><td class="method-sig"><span class="fn">_execute_delete_node</span></td><td class="method-desc">Handles <code>delete node --id X</code>. Raises if incident edges exist.</td></tr>
+                  <tr><td class="method-sig"><span class="fn">_execute_delete_edge</span></td><td class="method-desc">Handles <code>delete edge --id X</code>.</td></tr>
+                  <tr><td class="method-sig"><span class="fn">_execute_drop_graph</span></td><td class="method-desc">Handles <code>drop graph</code>. Replaces source and filtered graph with an empty graph of the same name/type.</td></tr>
+                  <tr><td class="method-sig"><span class="fn">_execute_filter</span></td><td class="method-desc">Handles <code>filter `expr`</code>. Uses <code>Evaluator.simple_evaluate()</code> to parse the expression, dispatches <code>clear_filters</code> then <code>add_filter</code> for each result.</td></tr>
+                  <tr><td class="method-sig"><span class="fn">_execute_search</span></td><td class="method-desc">Handles <code>search "query"</code>. Dispatches the <code>search</code> action.</td></tr>
+                  <tr><td class="method-sig"><span class="fn">_execute_clear</span></td><td class="method-desc">Handles <code>clear</code>. Dispatches the <code>clear_console</code> action.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="api-section" data-repo="nessie-cli">
+          <div class="api-section-header" onclick="toggleSection(this)">
+            <span class="api-section-title">Evaluator</span>
+            <span class="api-section-sub">nessie_cli.evaluator</span>
+            <span class="api-section-arrow open">▶</span>
+          </div>
+          <div class="api-section-body open">
+            <div class="class-block">
+              <div class="class-header"><span class="class-kind">class</span><span class="class-name">Evaluator(expression)</span></div>
+              <div class="class-desc">Evaluates textX-parsed filter expression AST nodes. Supports simple evaluation (returns a list of <code>FilterExpression</code> objects) and full evaluation against a variable context dict.</div>
+              <table class="method-table">
+                <thead><tr><th>Method</th><th>Returns</th><th>Description</th></tr></thead>
+                <tbody>
+                  <tr><td class="method-sig"><span class="fn">simple_evaluate</span>()</td><td><span class="rt">list[FilterExpression]</span></td><td class="method-desc">Convert an <code>AndExpression</code> or <code>ComparisonExpression</code> AST node into <code>FilterExpression</code> objects. Used by the <code>filter</code> command.</td></tr>
+                  <tr><td class="method-sig"><span class="fn">evaluate</span>(<span class="pm">context: dict, exp=None</span>)</td><td><span class="rt">Any</span></td><td class="method-desc">Evaluate a full expression tree against a context dict (for runtime evaluation with variable substitution).</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="api-section" data-repo="nessie-cli">
+          <div class="api-section-header" onclick="toggleSection(this)">
+            <span class="api-section-title">cli_plugin &amp; Grammar</span>
+            <span class="api-section-sub">nessie_cli — nessie_cli.nessie_cli.tx</span>
+            <span class="api-section-arrow open">▶</span>
+          </div>
+          <div class="api-section-body open">
+            <div class="class-block">
+              <div class="class-header"><span class="class-kind">plugin</span><span class="class-name">cli_plugin()</span></div>
+              <div class="class-desc">Registered as <code>"nessie-cli"</code>. Handles the <code>cli_execute</code> action. Declares <code>requires</code>: <code>add_console_message</code>, <code>clear_console</code>, <code>add_filter</code>, <code>remove_filter</code>, <code>clear_filters</code>, <code>search</code>.</div>
+            </div>
+            <div class="class-block">
+              <div class="class-header"><span class="class-kind">grammar</span><span class="class-name">nessie_cli.tx (textX)</span></div>
+              <div class="class-desc">Defines the command language. Key grammar rules:</div>
+              <pre style="margin:8px 16px 12px;font-size:10.5px;"><code>Command:   command=ID (subcommand=ID)? args* kwargs* ';'?
+Argument:  ('`' Expression '`') | STRING | NUMBER | ID
+KWParameter: '-'('-'?) key=ID (value=KeyValuePair | value=Argument)?
+Expression: OrExpression → AndExpression → ComparisonExpression
+          → AdditiveExpression → MultiplicativeExpression → Primary
+Primary:   VariableName ('$' name=ID) | NUMBER | STRING | '(' Expression ')'</code></pre>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+</div>
+
+<script src="js/main.js"></script>
+<script>
+function toggleSection(header) {
+  const body = header.nextElementSibling;
+  const arrow = header.querySelector('.api-section-arrow');
+  const open = body.classList.toggle('open');
+  arrow.classList.toggle('open', open);
+}
+
+/* Repo filter */
+document.getElementById('filter-bar').addEventListener('click', e => {
+  const chip = e.target.closest('.filter-chip');
+  if (!chip) return;
+  const filter = chip.dataset.filter;
+  document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+  chip.classList.add('active');
+  document.querySelectorAll('.api-section').forEach(sec => {
+    const repo = sec.dataset.repo;
+    const show = filter === 'all' || repo === filter;
+    sec.style.display = show ? '' : 'none';
+  });
+  /* Show/hide h2 headings */
+  document.querySelectorAll('h2[id]').forEach(h2 => {
+    if (filter === 'all') { h2.style.display = ''; return; }
+    h2.style.display = h2.id === filter ? '' : 'none';
+  });
+});
+</script>
+</body>
+</html>

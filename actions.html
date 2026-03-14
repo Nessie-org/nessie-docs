@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Actions Reference — Nessie Graph Explorer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600&family=Syne:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+
+  <header id="header">
+    <button id="menu-toggle" aria-label="Menu">☰</button>
+    <a class="header-logo" href="index.html">
+      <svg width="18" height="18" viewBox="0 0 22 22" fill="none">
+        <circle cx="11" cy="11" r="3" fill="#00d9ff"/>
+        <circle cx="4" cy="4" r="2" stroke="#00d9ff" stroke-width="1.2"/>
+        <circle cx="18" cy="4" r="2" stroke="#00d9ff" stroke-width="1.2"/>
+        <circle cx="4" cy="18" r="2" stroke="#3ddc84" stroke-width="1.2"/>
+        <circle cx="18" cy="18" r="2" stroke="#3ddc84" stroke-width="1.2"/>
+        <line x1="11" y1="8" x2="5.4" y2="5.4" stroke="#00d9ff" stroke-width="1" opacity=".5"/>
+        <line x1="11" y1="8" x2="16.6" y2="5.4" stroke="#00d9ff" stroke-width="1" opacity=".5"/>
+        <line x1="11" y1="14" x2="5.4" y2="16.6" stroke="#3ddc84" stroke-width="1" opacity=".5"/>
+        <line x1="11" y1="14" x2="16.6" y2="16.6" stroke="#3ddc84" stroke-width="1" opacity=".5"/>
+      </svg>
+      <span class="header-logo-name">Nessie<em>Graph</em></span>
+    </a>
+    <span class="header-badge">Docs</span>
+    <span class="header-spacer"></span>
+    <nav class="header-links">
+      <a class="header-link" href="https://github.com/Nessie-org" target="_blank">GitHub</a>
+    </nav>
+  </header>
+
+  <div id="layout">
+    <nav id="sidebar">
+      <div class="nav-section">
+        <div class="nav-section-label">Getting Started</div>
+        <a class="nav-item" href="index.html"><span class="nav-icon">⬡</span> Overview</a>
+        <a class="nav-item" href="quickstart.html"><span class="nav-icon">▶</span> Quick Start</a>
+        <a class="nav-item" href="cli.html"><span class="nav-icon">$</span> CLI Reference</a>
+      </div>
+      <div class="nav-divider"></div>
+      <div class="nav-section">
+        <div class="nav-section-label">Architecture</div>
+        <a class="nav-item" href="architecture.html"><span class="nav-icon">◈</span> System Architecture</a>
+        <a class="nav-item active" href="actions.html"><span class="nav-icon">→</span> Actions</a>
+      </div>
+      <div class="nav-divider"></div>
+      <div class="nav-section">
+        <div class="nav-section-label">Plugin Development</div>
+        <a class="nav-item" href="plugins.html"><span class="nav-icon">⬡</span> Plugin Overview</a>
+        <a class="nav-item" href="create-visualizer.html"><span class="nav-icon">◐</span> Create a Visualizer</a>
+        <a class="nav-item" href="create-datasource.html"><span class="nav-icon">⊞</span> Create a Datasource</a>
+      </div>
+      <div class="nav-divider"></div>
+      <div class="nav-section">
+        <div class="nav-section-label">Reference</div>
+        <a class="nav-item" href="api-reference.html"><span class="nav-icon">◎</span> API Reference</a>
+      </div>
+      <div class="nav-divider"></div>
+      <div class="nav-section">
+        <div class="nav-section-label">Repositories</div>
+        <a class="nav-item" href="https://github.com/Nessie-org/nessie-api" target="_blank"><span class="nav-icon">↗</span> nessie-api</a>
+        <a class="nav-item" href="https://github.com/Nessie-org/Nessie" target="_blank"><span class="nav-icon">↗</span> nessie-platform</a>
+        <a class="nav-item" href="https://github.com/Nessie-org" target="_blank"><span class="nav-icon">↗</span> All Repos</a>
+      </div>
+    </nav>
+
+    <main id="content">
+      <div class="page">
+        <h1>Actions Reference</h1>
+
+        <p>Actions are the communication bus of the Nessie platform. Every feature — loading data, rendering the UI, filtering graphs — is a named action handled by one or more plugins. Plugins can dispatch actions to other plugins via <code>context.perform_action()</code>.</p>
+
+        <div class="callout">
+          <div class="callout-title">How Dispatch Works</div>
+          When <code>platform.perform_action(action_name, payload)</code> is called, the PluginManager finds the first registered plugin that handles that action name and calls <code>plugin.handle(action, context)</code>. If multiple plugins handle the same action, the first registered wins (or a <code>PluginPrioritization</code> plugin decides).
+        </div>
+
+        <h2>Data Actions</h2>
+
+        <div class="action-list">
+
+          <div class="action-item">
+            <div class="action-name">load_graph</div>
+            <div class="action-desc">Load a graph from an external data source. This is the primary entry point for datasource plugins.</div>
+            <div class="action-meta">
+              <div class="action-meta-item">Payload: <span>plugin-specific dict (e.g. <code>{"Database Path": "..."}</code>)</span></div>
+              <div class="action-meta-item">Returns: <span><code>Graph</code></span></div>
+              <div class="action-meta-item">Handled by: <span>Datasource plugins</span></div>
+            </div>
+          </div>
+
+          <div class="action-item">
+            <div class="action-name">filter_graph</div>
+            <div class="action-desc">Apply attribute-based filter expressions and/or a full-text search query to a graph, returning a subgraph.</div>
+            <div class="action-meta">
+              <div class="action-meta-item">Payload: <span><code>{"graph": Graph, "filters": list[FilterExpression], "search": str}</code></span></div>
+              <div class="action-meta-item">Returns: <span><code>Graph</code> (subgraph of matching nodes + their edges)</span></div>
+              <div class="action-meta-item">Handled by: <span><code>nessie-graph-manipulation-plugin</code></span></div>
+            </div>
+          </div>
+
+        </div>
+
+        <h2>Visualization Actions</h2>
+
+        <div class="action-list">
+
+          <div class="action-item">
+            <div class="action-name">visualise_graph</div>
+            <div class="action-desc">Render a graph to an HTML string (SVG + JavaScript). The returned HTML fragment is injected directly into the page DOM.</div>
+            <div class="action-meta">
+              <div class="action-meta-item">Payload: <span><code>Graph</code> object (the graph to render)</span></div>
+              <div class="action-meta-item">Returns: <span><code>str</code> — self-contained HTML/SVG fragment</span></div>
+              <div class="action-meta-item">Handled by: <span>Visualizer plugins (e.g. <code>nessie-simple-visualizer-plugin</code>)</span></div>
+            </div>
+          </div>
+
+          <div class="action-item">
+            <div class="action-name">render</div>
+            <div class="action-desc">Produce the complete application HTML page. Called once per HTTP request. Reads all workspace state from <code>Context</code> and inlines CSS, JS, and plugin HTML.</div>
+            <div class="action-meta">
+              <div class="action-meta-item">Payload: <span>empty <code>{}</code></span></div>
+              <div class="action-meta-item">Returns: <span><code>str</code> — complete HTML document</span></div>
+              <div class="action-meta-item">Handled by: <span><code>nessie-web</code></span></div>
+            </div>
+          </div>
+
+          <div class="action-item">
+            <div class="action-name">change_visualizer</div>
+            <div class="action-desc">Switch the active visualizer plugin for the current workspace.</div>
+            <div class="action-meta">
+              <div class="action-meta-item">Payload: <span><code>{"visualizer_name": str}</code></span></div>
+              <div class="action-meta-item">Returns: <span><code>None</code></span></div>
+              <div class="action-meta-item">Handled by: <span><code>nessie-platform</code> (built-in)</span></div>
+            </div>
+          </div>
+
+        </div>
+
+        <h2>Workspace Actions</h2>
+
+        <div class="action-list">
+
+          <div class="action-item">
+            <div class="action-name">open_workspace</div>
+            <div class="action-desc">Open a new workspace tab by loading a graph from a named datasource plugin.</div>
+            <div class="action-meta">
+              <div class="action-meta-item">Payload: <span><code>{"plugin": str, "payload": dict}</code> — datasource plugin name + its setup payload</span></div>
+              <div class="action-meta-item">Returns: <span><code>None</code></span></div>
+            </div>
+          </div>
+
+          <div class="action-item">
+            <div class="action-name">switch_workspace</div>
+            <div class="action-desc">Set a workspace tab as active by index.</div>
+            <div class="action-meta">
+              <div class="action-meta-item">Payload: <span><code>{"index": int}</code></span></div>
+              <div class="action-meta-item">Returns: <span><code>None</code></span></div>
+            </div>
+          </div>
+
+          <div class="action-item">
+            <div class="action-name">close_workspace</div>
+            <div class="action-desc">Close a workspace tab by index.</div>
+            <div class="action-meta">
+              <div class="action-meta-item">Payload: <span><code>{"index": int}</code></span></div>
+              <div class="action-meta-item">Returns: <span><code>None</code></span></div>
+            </div>
+          </div>
+
+        </div>
+
+        <h2>Filter Actions</h2>
+
+        <div class="action-list">
+
+          <div class="action-item">
+            <div class="action-name">apply_filters</div>
+            <div class="action-desc">Re-apply the current active filter stack and search query to the full graph of the active workspace. Updates the displayed graph.</div>
+            <div class="action-meta">
+              <div class="action-meta-item">Payload: <span><code>{}</code></span></div>
+            </div>
+          </div>
+
+          <div class="action-item">
+            <div class="action-name">add_filter</div>
+            <div class="action-desc">Add a <code>FilterExpression</code> to the active filter stack and re-apply all filters.</div>
+            <div class="action-meta">
+              <div class="action-meta-item">Payload: <span><code>{"filter": FilterExpression | dict}</code></span></div>
+            </div>
+          </div>
+
+          <div class="action-item">
+            <div class="action-name">remove_filter</div>
+            <div class="action-desc">Remove a specific <code>FilterExpression</code> from the active filter stack.</div>
+            <div class="action-meta">
+              <div class="action-meta-item">Payload: <span><code>{"filter": FilterExpression | dict}</code></span></div>
+            </div>
+          </div>
+
+          <div class="action-item">
+            <div class="action-name">clear_filters</div>
+            <div class="action-desc">Remove all filters from the active workspace and restore the full graph.</div>
+            <div class="action-meta">
+              <div class="action-meta-item">Payload: <span><code>{}</code></span></div>
+            </div>
+          </div>
+
+          <div class="action-item">
+            <div class="action-name">search</div>
+            <div class="action-desc">Set a free-text search query and re-apply all filters with the new query.</div>
+            <div class="action-meta">
+              <div class="action-meta-item">Payload: <span><code>{"query": str}</code></span></div>
+            </div>
+          </div>
+
+        </div>
+
+        <h2>Console Actions</h2>
+
+        <div class="action-list">
+
+          <div class="action-item">
+            <div class="action-name">add_console_message</div>
+            <div class="action-desc">Append a message to the active workspace's console panel.</div>
+            <div class="action-meta">
+              <div class="action-meta-item">Payload: <span><code>{"message": {"message": str, "type": "ok"|"error"|"info"|"warn"|"input"}}</code></span></div>
+            </div>
+          </div>
+
+          <div class="action-item">
+            <div class="action-name">clear_console</div>
+            <div class="action-desc">Clear all console messages from the active workspace.</div>
+            <div class="action-meta">
+              <div class="action-meta-item">Payload: <span><code>{}</code></span></div>
+            </div>
+          </div>
+
+          <div class="action-item">
+            <div class="action-name">cli_execute</div>
+            <div class="action-desc">Execute a Nessie CLI command string (via the <code>nessie-cli</code> plugin). Supports <code>create node</code>, <code>create edge</code>, <code>edit</code>, <code>delete</code>, <code>filter</code>, <code>search</code>, <code>drop graph</code>, <code>clear</code>.</div>
+            <div class="action-meta">
+              <div class="action-meta-item">Payload: <span><code>{"command": str}</code></span></div>
+              <div class="action-meta-item">Handled by: <span><code>nessie-cli</code> plugin</span></div>
+            </div>
+          </div>
+
+        </div>
+
+        <h2>Special Actions</h2>
+
+        <div class="action-list">
+          <div class="action-item">
+            <div class="action-name">PluginPrioritization</div>
+            <div class="action-desc">Optional. If a plugin handles this action, the PluginManager calls it whenever multiple plugins can handle the same action. The handler receives a list of candidate plugins and returns the best one.</div>
+            <div class="action-meta">
+              <div class="action-meta-item">Payload: <span><code>list[Plugin]</code></span></div>
+              <div class="action-meta-item">Returns: <span><code>Plugin</code></span></div>
+            </div>
+          </div>
+        </div>
+
+        <h2>Dispatching Actions from a Plugin</h2>
+        <p>From inside any handler, use <code>context.perform_action()</code> to dispatch actions to other plugins:</p>
+
+        <pre><code><span class="kw">from</span> nessie_api.models <span class="kw">import</span> Action
+
+<span class="kw">def</span> <span class="fn">my_handler</span>(action: Action, context):
+    <span class="cmt"># Load a graph from another datasource</span>
+    graph = context.perform_action(
+        Action(<span class="str">"load_graph"</span>, {<span class="str">"Database Path"</span>: <span class="str">"/tmp/data.db"</span>})
+    )
+
+    <span class="cmt"># Log a message to the UI console</span>
+    context.perform_action(
+        Action(<span class="str">"add_console_message"</span>, {
+            <span class="str">"message"</span>: {<span class="str">"message"</span>: <span class="str">"Graph loaded!"</span>, <span class="str">"type"</span>: <span class="str">"ok"</span>}
+        })
+    )
+
+    <span class="cmt"># Dispatch to a specific plugin by name</span>
+    html = context.perform_action(
+        Action(<span class="str">"visualise_graph"</span>, graph),
+        <span class="str">"Visualiser Simple"</span>   <span class="cmt"># explicit plugin name</span>
+    )</code></pre>
+
+      </div>
+    </main>
+  </div>
+</div>
+<script src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Create a Datasource Plugin — Nessie Graph Explorer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600&family=Syne:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+
+  <header id="header">
+    <button id="menu-toggle" aria-label="Menu">☰</button>
+    <a class="header-logo" href="index.html">
+      <svg width="18" height="18" viewBox="0 0 22 22" fill="none">
+        <circle cx="11" cy="11" r="3" fill="#00d9ff"/>
+        <circle cx="4" cy="4" r="2" stroke="#00d9ff" stroke-width="1.2"/>
+        <circle cx="18" cy="4" r="2" stroke="#00d9ff" stroke-width="1.2"/>
+        <circle cx="4" cy="18" r="2" stroke="#3ddc84" stroke-width="1.2"/>
+        <circle cx="18" cy="18" r="2" stroke="#3ddc84" stroke-width="1.2"/>
+        <line x1="11" y1="8" x2="5.4" y2="5.4" stroke="#00d9ff" stroke-width="1" opacity=".5"/>
+        <line x1="11" y1="8" x2="16.6" y2="5.4" stroke="#00d9ff" stroke-width="1" opacity=".5"/>
+        <line x1="11" y1="14" x2="5.4" y2="16.6" stroke="#3ddc84" stroke-width="1" opacity=".5"/>
+        <line x1="11" y1="14" x2="16.6" y2="16.6" stroke="#3ddc84" stroke-width="1" opacity=".5"/>
+      </svg>
+      <span class="header-logo-name">Nessie<em>Graph</em></span>
+    </a>
+    <span class="header-badge">Docs</span>
+    <span class="header-spacer"></span>
+    <nav class="header-links">
+      <a class="header-link" href="https://github.com/Nessie-org" target="_blank">GitHub</a>
+    </nav>
+  </header>
+
+  <div id="layout">
+    <nav id="sidebar">
+      <div class="nav-section">
+        <div class="nav-section-label">Getting Started</div>
+        <a class="nav-item" href="index.html"><span class="nav-icon">⬡</span> Overview</a>
+        <a class="nav-item" href="quickstart.html"><span class="nav-icon">▶</span> Quick Start</a>
+        <a class="nav-item" href="cli.html"><span class="nav-icon">$</span> CLI Reference</a>
+      </div>
+      <div class="nav-divider"></div>
+      <div class="nav-section">
+        <div class="nav-section-label">Architecture</div>
+        <a class="nav-item" href="architecture.html"><span class="nav-icon">◈</span> System Architecture</a>
+        <a class="nav-item" href="actions.html"><span class="nav-icon">→</span> Actions</a>
+      </div>
+      <div class="nav-divider"></div>
+      <div class="nav-section">
+        <div class="nav-section-label">Plugin Development</div>
+        <a class="nav-item" href="plugins.html"><span class="nav-icon">⬡</span> Plugin Overview</a>
+        <a class="nav-item" href="create-visualizer.html"><span class="nav-icon">◐</span> Create a Visualizer</a>
+        <a class="nav-item active" href="create-datasource.html"><span class="nav-icon">⊞</span> Create a Datasource</a>
+      </div>
+      <div class="nav-divider"></div>
+      <div class="nav-section">
+        <div class="nav-section-label">Reference</div>
+        <a class="nav-item" href="api-reference.html"><span class="nav-icon">◎</span> API Reference</a>
+      </div>
+      <div class="nav-divider"></div>
+      <div class="nav-section">
+        <div class="nav-section-label">Repositories</div>
+        <a class="nav-item" href="https://github.com/Nessie-org/nessie-api" target="_blank"><span class="nav-icon">↗</span> nessie-api</a>
+        <a class="nav-item" href="https://github.com/Nessie-org/Nessie" target="_blank"><span class="nav-icon">↗</span> nessie-platform</a>
+        <a class="nav-item" href="https://github.com/Nessie-org" target="_blank"><span class="nav-icon">↗</span> All Repos</a>
+      </div>
+    </nav>
+
+    <main id="content">
+      <div class="page">
+        <h1>Create a Datasource Plugin</h1>
+
+        <p>A datasource plugin handles the <code>load_graph</code> action. It reads data from an external source (a file, API, database, service…) and returns a <code>Graph</code> object containing <code>Node</code>s and <code>Edge</code>s with their attributes.</p>
+
+        <h2>Step 1 — Scaffold with the CLI</h2>
+        <p>Inside your Nessie project, scaffold a new plugin:</p>
+        <span class="cmd">nessie new my-csv-datasource</span>
+        <p>Select <strong>datasource</strong> as the plugin type. The resulting structure:</p>
+        <pre><code>my_plugins/
+└── my-csv-datasource/
+    ├── my_csv_datasource/
+    │   ├── __init__.py
+    │   └── plugin.py
+    ├── setup.py
+    └── README.md</code></pre>
+
+        <h2>Step 2 — Write the Handler</h2>
+        <p>Here is a complete datasource plugin that reads a CSV file where each row is a node and a second column represents an edge target:</p>
+
+        <pre><code><span class="kw">import</span> csv
+<span class="kw">from</span> nessie_api.models <span class="kw">import</span> (
+    <span class="cls">Action</span>, <span class="cls">Graph</span>, <span class="cls">GraphType</span>, <span class="cls">Node</span>, <span class="cls">Edge</span>, <span class="cls">Attribute</span>,
+    plugin, <span class="cls">SetupRequirementType</span>
+)
+<span class="kw">from</span> nessie_api.protocols <span class="kw">import</span> <span class="cls">Context</span>
+
+
+<span class="kw">def</span> <span class="fn">load_graph</span>(action: <span class="cls">Action</span>, context: <span class="cls">Context</span>) -> <span class="cls">Graph</span>:
+    csv_path = action.payload[<span class="str">"CSV File Path"</span>]
+    id_col   = action.payload.get(<span class="str">"ID Column"</span>, <span class="str">"id"</span>)
+    edge_col = action.payload.get(<span class="str">"Edge Target Column"</span>, <span class="str">""</span>)
+
+    graph = <span class="cls">Graph</span>(<span class="str">"csv_graph"</span>, <span class="cls">GraphType</span>.DIRECTED)
+    node_map: <span class="cls">dict</span>[<span class="cls">str</span>, <span class="cls">Node</span>] = {}
+
+    <span class="kw">with</span> open(csv_path, newline=<span class="str">""</span>, encoding=<span class="str">"utf-8"</span>) <span class="kw">as</span> f:
+        reader = csv.DictReader(f)
+        rows = <span class="cls">list</span>(reader)
+
+    <span class="cmt"># ── Create nodes ──────────────────────────────────────</span>
+    <span class="kw">for</span> row <span class="kw">in</span> rows:
+        node_id = row.get(id_col, <span class="cls">str</span>(hash(str(row))))
+        node = <span class="cls">Node</span>(node_id)
+
+        <span class="kw">for</span> col, val <span class="kw">in</span> row.items():
+            <span class="kw">if</span> val:  <span class="cmt"># skip empty cells</span>
+                node.add_attribute(<span class="cls">Attribute</span>(col, val))
+
+        graph.add_node(node)
+        node_map[node_id] = node
+
+    <span class="cmt"># ── Create edges ──────────────────────────────────────</span>
+    <span class="kw">if</span> edge_col:
+        edge_counter = <span class="num">0</span>
+        <span class="kw">for</span> row <span class="kw">in</span> rows:
+            src_id = row.get(id_col)
+            tgt_id = row.get(edge_col)
+
+            src = node_map.get(src_id)
+            tgt = node_map.get(tgt_id)
+
+            <span class="kw">if</span> src <span class="kw">and</span> tgt <span class="kw">and</span> src <span class="kw">is not</span> tgt:
+                edge = <span class="cls">Edge</span>(<span class="str">f"e{edge_counter}"</span>, src, tgt)
+                graph.add_edge(edge)
+                edge_counter += <span class="num">1</span>
+
+    <span class="kw">return</span> graph
+
+
+<span class="dec">@plugin</span>(<span class="str">"CSV Datasource"</span>)
+<span class="kw">def</span> <span class="fn">csv_datasource_plugin</span>():
+    <span class="kw">return</span> {
+        <span class="str">"handlers"</span>: {<span class="str">"load_graph"</span>: load_graph},
+        <span class="str">"requires"</span>: [],
+        <span class="str">"setup_requires"</span>: {
+            <span class="str">"CSV File Path"</span>:          <span class="cls">SetupRequirementType</span>.STRING,
+            <span class="str">"ID Column"</span>:              <span class="cls">SetupRequirementType</span>.STRING,
+            <span class="str">"Edge Target Column"</span>:     <span class="cls">SetupRequirementType</span>.STRING,
+        },
+    }</code></pre>
+
+        <h2>Step 3 — Register in pyproject.toml</h2>
+        <pre><code>[project.entry-points."nessie_plugins"]
+csv_datasource = <span class="str">"my_csv_datasource:csv_datasource_plugin"</span></code></pre>
+
+        <h2>Step 4 — Install</h2>
+        <span class="cmd">nessie install my-csv-datasource</span>
+        <p>Restart the server. Your plugin will appear in the datasource picker when you open a new workspace.</p>
+
+        <h2>Graph Building Reference</h2>
+
+        <h3>Graph</h3>
+        <pre><code><span class="kw">from</span> nessie_api.models <span class="kw">import</span> <span class="cls">Graph</span>, <span class="cls">GraphType</span>
+
+graph = <span class="cls">Graph</span>(
+    name=<span class="str">"my_graph"</span>,
+    graph_type=<span class="cls">GraphType</span>.DIRECTED    <span class="cmt"># or UNDIRECTED</span>
+)</code></pre>
+
+        <h3>Nodes</h3>
+        <pre><code><span class="kw">from</span> nessie_api.models <span class="kw">import</span> <span class="cls">Node</span>, <span class="cls">Attribute</span>
+
+node = <span class="cls">Node</span>(<span class="str">"unique-node-id"</span>)
+
+<span class="cmt"># Add any key-value attributes</span>
+node.add_attribute(<span class="cls">Attribute</span>(<span class="str">"name"</span>, <span class="str">"Alice"</span>))
+node.add_attribute(<span class="cls">Attribute</span>(<span class="str">"age"</span>, <span class="num">30</span>))
+node.add_attribute(<span class="cls">Attribute</span>(<span class="str">"salary"</span>, <span class="num">75000.0</span>))
+
+<span class="cmt"># Or use dict syntax at construction time</span>
+node = <span class="cls">Node</span>(<span class="str">"alice"</span>, attributes={
+    <span class="str">"name"</span>: <span class="cls">Attribute</span>(<span class="str">"name"</span>, <span class="str">"Alice"</span>),
+    <span class="str">"role"</span>: <span class="cls">Attribute</span>(<span class="str">"role"</span>, <span class="str">"Engineer"</span>),
+})
+
+graph.add_node(node)</code></pre>
+
+        <h3>Edges</h3>
+        <pre><code><span class="kw">from</span> nessie_api.models <span class="kw">import</span> <span class="cls">Edge</span>
+
+src = graph.get_node(<span class="str">"alice"</span>)
+tgt = graph.get_node(<span class="str">"bob"</span>)
+
+edge = <span class="cls">Edge</span>(<span class="str">"edge-1"</span>, source=src, target=tgt)
+edge.add_attribute(<span class="cls">Attribute</span>(<span class="str">"type"</span>, <span class="str">"reports_to"</span>))
+
+graph.add_edge(edge)</code></pre>
+
+        <div class="callout">
+          <div class="callout-title">Node IDs must be unique within a graph</div>
+          If you call <code>graph.get_node("id")</code> for a non-existent node it returns <code>None</code>. Always check before creating edges to avoid <code>NoneType</code> errors.
+        </div>
+
+        <h2>Reporting Progress via Console</h2>
+        <p>For long-running datasource operations, write status messages to the UI console using the context:</p>
+        <pre><code><span class="kw">from</span> nessie_api.models <span class="kw">import</span> <span class="cls">Action</span>
+
+<span class="kw">def</span> <span class="fn">load_graph</span>(action, context):
+    context.perform_action(<span class="cls">Action</span>(<span class="str">"add_console_message"</span>, {
+        <span class="str">"message"</span>: {<span class="str">"message"</span>: <span class="str">"Connecting to database…"</span>, <span class="str">"type"</span>: <span class="str">"info"</span>}
+    }))
+
+    <span class="cmt"># ... load data ...</span>
+
+    context.perform_action(<span class="cls">Action</span>(<span class="str">"add_console_message"</span>, {
+        <span class="str">"message"</span>: {<span class="str">"message"</span>: <span class="str">f"Loaded {len(nodes)} nodes."</span>, <span class="str">"type"</span>: <span class="str">"ok"</span>}
+    }))
+    <span class="kw">return</span> graph</code></pre>
+
+        <h2>Message Types</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Type</th><th>Color in UI</th><th>Use for</th></tr></thead>
+            <tbody>
+              <tr><td><code>"ok"</code></td><td style="color:#3ddc84">green</td><td>Success, completion</td></tr>
+              <tr><td><code>"error"</code></td><td style="color:#ff5f57">red</td><td>Errors, failures</td></tr>
+              <tr><td><code>"info"</code></td><td style="color:#8b90a0">gray</td><td>Informational progress</td></tr>
+              <tr><td><code>"warn"</code></td><td style="color:#ffb347">amber</td><td>Warnings, partial failures</td></tr>
+              <tr><td><code>"input"</code></td><td style="color:#00d9ff">cyan</td><td>User input prompts (CLI)</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>Async Datasources</h2>
+        <p>If your datasource needs async I/O (like the npm plugin), wrap the async logic with <code>asyncio.run()</code>:</p>
+        <pre><code><span class="kw">import</span> asyncio
+
+<span class="kw">async def</span> <span class="fn">_build_graph_async</span>(url: <span class="cls">str</span>) -> <span class="cls">Graph</span>:
+    <span class="cmt"># async fetching ...</span>
+    <span class="kw">pass</span>
+
+<span class="kw">def</span> <span class="fn">load_graph</span>(action, context):
+    url = action.payload[<span class="str">"URL"</span>]
+    <span class="kw">return</span> asyncio.run(_build_graph_async(url))</code></pre>
+
+      </div>
+    </main>
+  </div>
+</div>
+<script src="js/main.js"></script>
+</body>
+</html>

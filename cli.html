@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CLI Reference — Nessie Graph Explorer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600&family=Syne:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+
+  <header id="header">
+    <button id="menu-toggle" aria-label="Menu">☰</button>
+    <a class="header-logo" href="index.html">
+      <svg width="18" height="18" viewBox="0 0 22 22" fill="none">
+        <circle cx="11" cy="11" r="3" fill="#00d9ff"/>
+        <circle cx="4" cy="4" r="2" stroke="#00d9ff" stroke-width="1.2"/>
+        <circle cx="18" cy="4" r="2" stroke="#00d9ff" stroke-width="1.2"/>
+        <circle cx="4" cy="18" r="2" stroke="#3ddc84" stroke-width="1.2"/>
+        <circle cx="18" cy="18" r="2" stroke="#3ddc84" stroke-width="1.2"/>
+        <line x1="11" y1="8" x2="5.4" y2="5.4" stroke="#00d9ff" stroke-width="1" opacity=".5"/>
+        <line x1="11" y1="8" x2="16.6" y2="5.4" stroke="#00d9ff" stroke-width="1" opacity=".5"/>
+        <line x1="11" y1="14" x2="5.4" y2="16.6" stroke="#3ddc84" stroke-width="1" opacity=".5"/>
+        <line x1="11" y1="14" x2="16.6" y2="16.6" stroke="#3ddc84" stroke-width="1" opacity=".5"/>
+      </svg>
+      <span class="header-logo-name">Nessie<em>Graph</em></span>
+    </a>
+    <span class="header-badge">Docs</span>
+    <span class="header-spacer"></span>
+    <nav class="header-links">
+      <a class="header-link" href="https://github.com/Nessie-org" target="_blank">GitHub</a>
+    </nav>
+  </header>
+
+  <div id="layout">
+    <nav id="sidebar">
+      <div class="nav-section">
+        <div class="nav-section-label">Getting Started</div>
+        <a class="nav-item" href="index.html"><span class="nav-icon">⬡</span> Overview</a>
+        <a class="nav-item" href="quickstart.html"><span class="nav-icon">▶</span> Quick Start</a>
+        <a class="nav-item active" href="cli.html"><span class="nav-icon">$</span> CLI Reference</a>
+      </div>
+      <div class="nav-divider"></div>
+      <div class="nav-section">
+        <div class="nav-section-label">Architecture</div>
+        <a class="nav-item" href="architecture.html"><span class="nav-icon">◈</span> System Architecture</a>
+        <a class="nav-item" href="actions.html"><span class="nav-icon">→</span> Actions</a>
+      </div>
+      <div class="nav-divider"></div>
+      <div class="nav-section">
+        <div class="nav-section-label">Plugin Development</div>
+        <a class="nav-item" href="plugins.html"><span class="nav-icon">⬡</span> Plugin Overview</a>
+        <a class="nav-item" href="create-visualizer.html"><span class="nav-icon">◐</span> Create a Visualizer</a>
+        <a class="nav-item" href="create-datasource.html"><span class="nav-icon">⊞</span> Create a Datasource</a>
+      </div>
+      <div class="nav-divider"></div>
+      <div class="nav-section">
+        <div class="nav-section-label">Reference</div>
+        <a class="nav-item" href="api-reference.html"><span class="nav-icon">◎</span> API Reference</a>
+      </div>
+      <div class="nav-divider"></div>
+      <div class="nav-section">
+        <div class="nav-section-label">Repositories</div>
+        <a class="nav-item" href="https://github.com/Nessie-org/nessie-api" target="_blank"><span class="nav-icon">↗</span> nessie-api</a>
+        <a class="nav-item" href="https://github.com/Nessie-org/Nessie" target="_blank"><span class="nav-icon">↗</span> nessie-platform</a>
+        <a class="nav-item" href="https://github.com/Nessie-org" target="_blank"><span class="nav-icon">↗</span> All Repos</a>
+      </div>
+    </nav>
+
+    <main id="content">
+      <div class="page">
+        <h1>CLI Reference</h1>
+
+        <p>The <code>nessie</code> CLI is an npm package (<code>@nessie-org/cli</code>) that manages Nessie projects from the terminal. It requires <strong>Node.js 18+</strong>, <strong>Python 3.10+</strong>, and <strong>Git</strong>.</p>
+
+        <div class="callout">
+          <div class="callout-title">Installation</div>
+          <code>npm install -g @nessie-org/cli</code>
+        </div>
+
+        <p>There are two CLI surfaces in Nessie: the <strong>project CLI</strong> (<code>nessie &lt;command&gt;</code>) for managing the project from the terminal, and the <strong>console CLI</strong> (commands typed in the browser's console panel) for manipulating graphs at runtime. Both are documented here.</p>
+
+        <h2>Project CLI Commands</h2>
+
+        <h3>nessie setup &lt;folder&gt;</h3>
+        <p>Initialize a new Nessie project in the specified folder. This command:</p>
+        <ul>
+          <li>Creates the directory structure (<code>.nessie/</code>, <code>.venv/</code>, <code>core/</code>, <code>nessie_plugins/</code>, <code>my_plugins/</code>)</li>
+          <li>Creates a Python virtual environment in <code>.venv/</code></li>
+          <li>Clones <code>nessie-api</code> and <code>nessie-platform</code> from GitHub into <code>core/</code> and pip-installs both</li>
+          <li>Shows an interactive TUI to select which official plugins to clone and install into <code>nessie_plugins/</code> (all selected by default)</li>
+          <li>Writes <code>.nessie/meta.json</code> and a <code>.gitignore</code></li>
+        </ul>
+        <pre><code>nessie setup my-project</code></pre>
+
+        <h3>nessie start [server]</h3>
+        <p>Clone (if not already present) and start a web server. If <code>server</code> is omitted, an interactive TUI lists available options. If the server directory doesn't exist it is cloned from GitHub first. Any <code>requirements.txt</code> in the server repo is installed automatically.</p>
+        <pre><code>nessie start             <span class="cmt"># interactive TUI selector</span>
+nessie start flask       <span class="cmt"># start Flask server on port 8000</span>
+nessie start django      <span class="cmt"># start Django server</span></code></pre>
+
+        <div class="callout warn">
+          <div class="callout-title">Run from project root</div>
+          All commands that require a Nessie project walk up the directory tree looking for a <code>.nessie/</code> directory. Always run them from inside the project.
+        </div>
+
+        <h3>nessie new &lt;plugin_name&gt;</h3>
+        <p>Scaffold a new plugin in <code>my_plugins/</code> using templates fetched from GitHub. Shows an interactive TUI to select the plugin type (<strong>visualiser</strong> or <strong>datasource</strong>).</p>
+        <pre><code>nessie new my-auth-plugin</code></pre>
+        <p>Generated structure:</p>
+        <pre><code>my_plugins/
+└── my-auth-plugin/
+    ├── my_auth_plugin/
+    │   ├── __init__.py
+    │   └── plugin.py
+    ├── setup.py
+    └── README.md</code></pre>
+        <p>Template placeholders replaced at scaffold time:</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Placeholder</th><th>Replaced with</th><th>Example</th></tr></thead>
+            <tbody>
+              <tr><td><code>{{plugin_name}}</code></td><td>The kebab-case plugin name</td><td><code>my-auth-plugin</code></td></tr>
+              <tr><td><code>{{plugin_python_name}}</code></td><td>The snake_case Python module name</td><td><code>my_auth_plugin</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>nessie list</h3>
+        <p>List all available plugins (both <code>nessie_plugins/</code> and <code>my_plugins/</code>) with their installed/not-installed status.</p>
+        <pre><code>nessie list
+
+<span class="cmt"># Output:
+# 🔌 Nessie Plugins
+#
+# nessie_plugins/
+#   nessie-auth      [installed]
+#   nessie-cache     [not installed]
+#
+# my_plugins/
+#   my-auth-plugin   [not installed]</span></code></pre>
+
+        <h3>nessie install &lt;plugin_name&gt;</h3>
+        <p>Install a plugin into the virtual environment using <code>pip install -e</code>. Searches <code>my_plugins/</code> first, then <code>nessie_plugins/</code>.</p>
+        <pre><code>nessie install my-auth-plugin
+nessie install nessie-auth</code></pre>
+
+        <h3>nessie remove &lt;plugin_name&gt;</h3>
+        <p>Uninstall a plugin from the virtual environment.</p>
+        <pre><code>nessie remove my-auth-plugin</code></pre>
+
+        <h3>nessie download &lt;github_repo_url&gt;</h3>
+        <p>Clone a plugin from GitHub. URLs from <code>github.com/Nessie-org</code> go into <code>nessie_plugins/</code>; all other URLs go into <code>my_plugins/</code>.</p>
+        <pre><code><span class="cmt"># Official plugin → nessie_plugins/</span>
+nessie download https://github.com/Nessie-org/nessie-auth
+
+<span class="cmt"># Third-party plugin → my_plugins/</span>
+nessie download https://github.com/someone/cool-plugin</code></pre>
+
+        <h3>nessie help</h3>
+        <p>Print all available commands, servers, and plugin types.</p>
+        <pre><code>nessie help</code></pre>
+
+        <hr class="sep">
+
+        <h2>In-Browser Console Commands</h2>
+        <p>The console panel at the bottom of the Nessie UI accepts these commands (handled by the <code>nessie-cli</code> plugin, parsed via a textX grammar).</p>
+
+        <h3>create node</h3>
+        <pre><code>create node --id alice --property name = Alice --property role = Engineer;
+create node --id bob --property name = Bob;</code></pre>
+
+        <h3>create edge</h3>
+        <pre><code><span class="cmt"># create edge &lt;source_id&gt; &lt;target_id&gt; --id &lt;edge_id&gt; [--property k=v]</span>
+create edge alice bob --id e1 --property type = reports_to;</code></pre>
+
+        <h3>edit node</h3>
+        <pre><code><span class="cmt"># --ch_prop: change or add a property</span>
+<span class="cmt"># --del_prop: remove a property</span>
+edit node --id alice --ch_prop role = Lead --del_prop age;</code></pre>
+
+        <h3>edit edge</h3>
+        <pre><code>edit edge --id e1 --ch_prop type = mentors;</code></pre>
+
+        <h3>delete node</h3>
+        <pre><code><span class="cmt"># Note: fails if the node has incident edges</span>
+delete node --id alice;</code></pre>
+
+        <h3>delete edge</h3>
+        <pre><code>delete edge --id e1;</code></pre>
+
+        <h3>filter</h3>
+        <p>Filter graph nodes by attribute expressions. Uses backtick-quoted expression syntax. Variables are prefixed with <code>$</code>.</p>
+        <pre><code><span class="cmt"># Single condition</span>
+filter `$role == "Engineer"`;
+
+<span class="cmt"># Multiple conditions (AND)</span>
+filter `$_table == "employees" &amp;&amp; $salary > 50000`;
+
+<span class="cmt"># Numeric comparison</span>
+filter `$age >= 30`;</code></pre>
+
+        <p>Supported operators: <code>==</code>, <code>!=</code>, <code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code>, <code>&gt;=</code>, <code>&amp;&amp;</code>, <code>||</code></p>
+
+        <h3>search</h3>
+        <pre><code>search "engineering";</code></pre>
+
+        <h3>drop graph</h3>
+        <pre><code>drop graph;  <span class="cmt"># removes all nodes and edges from the current workspace</span></code></pre>
+
+        <h3>clear</h3>
+        <pre><code>clear;  <span class="cmt"># clears the console output</span></code></pre>
+
+      </div>
+    </main>
+  </div>
+</div>
+<script src="js/main.js"></script>
+</body>
+</html>

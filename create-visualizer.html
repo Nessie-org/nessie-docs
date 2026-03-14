@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Create a Visualizer Plugin — Nessie Graph Explorer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600&family=Syne:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+
+  <header id="header">
+    <button id="menu-toggle" aria-label="Menu">☰</button>
+    <a class="header-logo" href="index.html">
+      <svg width="18" height="18" viewBox="0 0 22 22" fill="none">
+        <circle cx="11" cy="11" r="3" fill="#00d9ff"/>
+        <circle cx="4" cy="4" r="2" stroke="#00d9ff" stroke-width="1.2"/>
+        <circle cx="18" cy="4" r="2" stroke="#00d9ff" stroke-width="1.2"/>
+        <circle cx="4" cy="18" r="2" stroke="#3ddc84" stroke-width="1.2"/>
+        <circle cx="18" cy="18" r="2" stroke="#3ddc84" stroke-width="1.2"/>
+        <line x1="11" y1="8" x2="5.4" y2="5.4" stroke="#00d9ff" stroke-width="1" opacity=".5"/>
+        <line x1="11" y1="8" x2="16.6" y2="5.4" stroke="#00d9ff" stroke-width="1" opacity=".5"/>
+        <line x1="11" y1="14" x2="5.4" y2="16.6" stroke="#3ddc84" stroke-width="1" opacity=".5"/>
+        <line x1="11" y1="14" x2="16.6" y2="16.6" stroke="#3ddc84" stroke-width="1" opacity=".5"/>
+      </svg>
+      <span class="header-logo-name">Nessie<em>Graph</em></span>
+    </a>
+    <span class="header-badge">Docs</span>
+    <span class="header-spacer"></span>
+    <nav class="header-links">
+      <a class="header-link" href="https://github.com/Nessie-org" target="_blank">GitHub</a>
+    </nav>
+  </header>
+
+  <div id="layout">
+    <nav id="sidebar">
+      <div class="nav-section">
+        <div class="nav-section-label">Getting Started</div>
+        <a class="nav-item" href="index.html"><span class="nav-icon">⬡</span> Overview</a>
+        <a class="nav-item" href="quickstart.html"><span class="nav-icon">▶</span> Quick Start</a>
+        <a class="nav-item" href="cli.html"><span class="nav-icon">$</span> CLI Reference</a>
+      </div>
+      <div class="nav-divider"></div>
+      <div class="nav-section">
+        <div class="nav-section-label">Architecture</div>
+        <a class="nav-item" href="architecture.html"><span class="nav-icon">◈</span> System Architecture</a>
+        <a class="nav-item" href="actions.html"><span class="nav-icon">→</span> Actions</a>
+      </div>
+      <div class="nav-divider"></div>
+      <div class="nav-section">
+        <div class="nav-section-label">Plugin Development</div>
+        <a class="nav-item" href="plugins.html"><span class="nav-icon">⬡</span> Plugin Overview</a>
+        <a class="nav-item active" href="create-visualizer.html"><span class="nav-icon">◐</span> Create a Visualizer</a>
+        <a class="nav-item" href="create-datasource.html"><span class="nav-icon">⊞</span> Create a Datasource</a>
+      </div>
+      <div class="nav-divider"></div>
+      <div class="nav-section">
+        <div class="nav-section-label">Reference</div>
+        <a class="nav-item" href="api-reference.html"><span class="nav-icon">◎</span> API Reference</a>
+      </div>
+      <div class="nav-divider"></div>
+      <div class="nav-section">
+        <div class="nav-section-label">Repositories</div>
+        <a class="nav-item" href="https://github.com/Nessie-org/nessie-api" target="_blank"><span class="nav-icon">↗</span> nessie-api</a>
+        <a class="nav-item" href="https://github.com/Nessie-org/Nessie" target="_blank"><span class="nav-icon">↗</span> nessie-platform</a>
+        <a class="nav-item" href="https://github.com/Nessie-org" target="_blank"><span class="nav-icon">↗</span> All Repos</a>
+      </div>
+    </nav>
+
+    <main id="content">
+      <div class="page">
+        <h1>Create a Visualizer Plugin</h1>
+
+        <p>A visualizer plugin handles the <code>visualise_graph</code> action. It receives a <code>Graph</code> object and returns an <strong>HTML string</strong> — typically an SVG with nodes marked by the <code>[node]</code> attribute and edges marked by <code>[edge]</code>. The Nessie web UI then injects this HTML and runs a D3 force simulation on top of it, so your plugin only needs to <em>describe the initial shape</em> of each node — D3 will animate and position them.</p>
+
+        <div class="callout">
+          <div class="callout-title">How the UI Processes Your HTML</div>
+          After injecting your HTML, the web UI looks for all SVG elements with <code>[node]</code> and <code>line[data-source][data-target]</code> attributes. It reads their geometry (bbox, transforms) and uses D3's force simulation to position them. You don't need to set positions.
+        </div>
+
+        <h2>The Contract</h2>
+        <p>Your visualizer must return an SVG string where:</p>
+        <ul>
+          <li>Nodes are SVG elements (or <code>&lt;g&gt;</code> groups) with a <code>node</code> attribute</li>
+          <li>All nodes are inside a <code>&lt;g id="nodes"&gt;</code> group</li>
+          <li>Edges are <code>&lt;line&gt;</code> elements inside a <code>&lt;g id="edges"&gt;</code> group</li>
+          <li>Each edge line has <code>data-source="N"</code> and <code>data-target="M"</code> attributes (integer indices into the nodes list)</li>
+          <li>The root element is <code>&lt;svg id="main_view"&gt;</code></li>
+        </ul>
+
+        <h2>Step 1 — Scaffold with the CLI</h2>
+        <p>Inside your Nessie project, use the CLI to scaffold a new plugin:</p>
+        <span class="cmd">nessie new my-hex-visualizer</span>
+        <p>Select <strong>visualiser</strong> as the plugin type. This creates:</p>
+        <pre><code>my_plugins/
+└── my-hex-visualizer/
+    ├── my_hex_visualizer/
+    │   ├── __init__.py
+    │   └── plugin.py
+    ├── setup.py
+    └── README.md</code></pre>
+
+        <h2>Step 2 — Write the Handler</h2>
+        <p>Open <code>my_hex_visualizer/plugin.py</code> and write the visualizer logic. Here is a complete working example that renders each node as a hexagon:</p>
+
+        <pre><code><span class="kw">import</span> json, math
+<span class="kw">from</span> nessie_api.models <span class="kw">import</span> <span class="cls">Action</span>, <span class="cls">Graph</span>, plugin
+<span class="kw">from</span> nessie_api.protocols <span class="kw">import</span> <span class="cls">Context</span>
+
+
+<span class="kw">def</span> <span class="fn">hexagon_points</span>(cx: <span class="cls">float</span>, cy: <span class="cls">float</span>, r: <span class="cls">float</span>) -> <span class="cls">str</span>:
+    <span class="str">"""Return SVG polygon points string for a hexagon."""</span>
+    pts = []
+    <span class="kw">for</span> i <span class="kw">in</span> range(<span class="num">6</span>):
+        angle = math.pi / <span class="num">180</span> * (<span class="num">60</span> * i - <span class="num">30</span>)
+        pts.append(<span class="str">f"{cx + r * math.cos(angle):.1f},{cy + r * math.sin(angle):.1f}"</span>)
+    <span class="kw">return</span> <span class="str">" "</span>.join(pts)
+
+
+<span class="kw">def</span> <span class="fn">visualise_graph_handler</span>(action: <span class="cls">Action</span>, context: <span class="cls">Context</span>) -> <span class="cls">str</span>:
+    graph: <span class="cls">Graph</span> = action.payload
+
+    <span class="kw">if</span> <span class="kw">not</span> hasattr(graph, <span class="str">"to_dict"</span>):
+        <span class="kw">raise</span> <span class="cls">ValueError</span>(<span class="str">"Expected a Graph object"</span>)
+
+    data = graph.to_dict()
+    nodes = data.get(<span class="str">"nodes"</span>, [])
+    edges = data.get(<span class="str">"edges"</span>, [])
+
+    <span class="cmt"># Index nodes for edge lookup</span>
+    node_index = {n[<span class="str">"id"</span>]: i <span class="kw">for</span> i, n <span class="kw">in</span> enumerate(nodes)}
+
+    <span class="cmt"># --- Build SVG ---</span>
+    edge_svg = []
+    <span class="kw">for</span> e <span class="kw">in</span> edges:
+        si = node_index.get(e[<span class="str">"source"</span>])
+        ti = node_index.get(e[<span class="str">"target"</span>])
+        <span class="kw">if</span> si <span class="kw">is None or</span> ti <span class="kw">is None</span>: <span class="kw">continue</span>
+        edge_svg.append(
+            <span class="str">f'&lt;line edge="" data-source="{si}" data-target="{ti}" '</span>
+            <span class="str">f'stroke="#475569" stroke-width="1.5" /&gt;'</span>
+        )
+
+    node_svg = []
+    R = <span class="num">28</span>  <span class="cmt"># hexagon radius</span>
+    <span class="kw">for</span> node <span class="kw">in</span> nodes:
+        pts = hexagon_points(<span class="num">0</span>, <span class="num">0</span>, R)
+        label = node[<span class="str">"id"</span>][:16]  <span class="cmt"># truncate long IDs</span>
+        node_svg.append(<span class="str">f"""
+  &lt;g node="" data-id="{node['id']}" transform="translate(0,0)"&gt;
+    &lt;polygon points="{pts}"
+      fill="#1e2130" stroke="#3b82f6" stroke-width="1.5" /&gt;
+    &lt;text x="0" y="4" text-anchor="middle"
+      font-family="JetBrains Mono,monospace" font-size="9"
+      fill="#dde1ec"&gt;{label}&lt;/text&gt;
+  &lt;/g&gt;"""</span>)
+
+    directed = data.get(<span class="str">"type"</span>) == <span class="str">"directed"</span>
+    defs = <span class="str">""</span>
+    marker_attr = <span class="str">""</span>
+    <span class="kw">if</span> directed:
+        defs = <span class="str">"""&lt;defs&gt;
+  &lt;marker id="arrow" markerWidth="8" markerHeight="6"
+          refX="8" refY="3" orient="auto"&gt;
+    &lt;polygon points="0 0, 8 3, 0 6" fill="#475569"/&gt;
+  &lt;/marker&gt;
+&lt;/defs&gt;"""</span>
+        marker_attr = <span class="str">'marker-end="url(#arrow)"'</span>
+        edge_svg = [e.replace(<span class="str">'stroke-width="1.5"'</span>,
+                              <span class="str">f'stroke-width="1.5" {marker_attr}'</span>)
+                   <span class="kw">for</span> e <span class="kw">in</span> edge_svg]
+
+    <span class="kw">return</span> <span class="str">f"""&lt;svg id="main_view" xmlns="http://www.w3.org/2000/svg"
+     style="width:100%;height:100%;"&gt;
+  {defs}
+  &lt;g id="edges"&gt;{''.join(edge_svg)}&lt;/g&gt;
+  &lt;g id="nodes"&gt;{''.join(node_svg)}&lt;/g&gt;
+&lt;/svg&gt;
+&lt;script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"&gt;&lt;/script&gt;
+"""</span>
+
+
+<span class="dec">@plugin</span>(<span class="str">"My Hex Visualizer"</span>, verbose=<span class="cls">False</span>)
+<span class="kw">def</span> <span class="fn">my_hex_visualizer_plugin</span>():
+    <span class="kw">return</span> {
+        <span class="str">"handlers"</span>: {<span class="str">"visualise_graph"</span>: visualise_graph_handler},
+        <span class="str">"requires"</span>: [],
+        <span class="str">"setup_requires"</span>: {},
+    }</code></pre>
+
+        <h2>Step 3 — Register in pyproject.toml</h2>
+        <pre><code>[project.entry-points."nessie_plugins"]
+my_hex_visualizer = <span class="str">"my_hex_visualizer:my_hex_visualizer_plugin"</span></code></pre>
+
+        <h2>Step 4 — Install and Test</h2>
+        <span class="cmd">nessie install my-hex-visualizer</span>
+        <p>Then restart the server. In the UI, click the <strong>active visualizer chip</strong> in the toolbar to switch between visualizers.</p>
+
+        <div class="callout green">
+          <div class="callout-title">Tip: the D3 physics simulation does the heavy lifting</div>
+          Your plugin does not need to calculate node positions. Just describe the shape and size of each node. The web UI reads bounding boxes with <code>getBBox()</code> and handles all animation. The force simulation respects your node dimensions when computing collision radii.
+        </div>
+
+        <h2>Node Rendering Rules</h2>
+        <p>The web UI supports three types of node root elements:</p>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Element type</th><th>How position is read</th><th>How position is written</th></tr></thead>
+            <tbody>
+              <tr><td><code>&lt;circle&gt;</code> or <code>&lt;ellipse&gt;</code></td><td>From <code>cx</code>, <code>cy</code>, <code>r</code>/<code>rx</code>/<code>ry</code></td><td>Sets <code>cx</code>, <code>cy</code></td></tr>
+              <tr><td><code>&lt;g&gt;</code> (group)</td><td>From <code>transform="translate(x,y)"</code></td><td>Sets <code>transform</code></td></tr>
+              <tr><td>Any other element (<code>&lt;rect&gt;</code>, etc.)</td><td>From <code>x</code>, <code>y</code>, <code>width</code>, <code>height</code></td><td>Sets <code>x</code>, <code>y</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>Complete Reference</h2>
+        <p>Your SVG output must follow this structure exactly:</p>
+        <pre><code>&lt;<span class="kw">svg</span> id="main_view" xmlns="http://www.w3.org/2000/svg"
+     style="width:100%;height:100%;"&gt;
+  <span class="cmt">&lt;!-- Optional defs: markers, gradients, etc --&gt;</span>
+  &lt;<span class="kw">defs</span>&gt;...&lt;/<span class="kw">defs</span>&gt;
+
+  <span class="cmt">&lt;!-- Edges layer (rendered below nodes) --&gt;</span>
+  &lt;<span class="kw">g</span> id="edges"&gt;
+    &lt;<span class="kw">line</span> <span class="dec">edge=""</span>
+          <span class="dec">data-source="0"</span>   <span class="cmt">&lt;!-- integer index of source node --&gt;</span>
+          <span class="dec">data-target="1"</span>   <span class="cmt">&lt;!-- integer index of target node --&gt;</span>
+          stroke="#475569" stroke-width="1.5"
+          marker-end="url(#arrow)" /&gt;  <span class="cmt">&lt;!-- optional arrowhead --&gt;</span>
+  &lt;/<span class="kw">g</span>&gt;
+
+  <span class="cmt">&lt;!-- Nodes layer --&gt;</span>
+  &lt;<span class="kw">g</span> id="nodes"&gt;
+    &lt;<span class="kw">g</span> <span class="dec">node=""</span> data-id="nodeId" transform="translate(0,0)"&gt;
+      <span class="cmt">&lt;!-- your shape here (rect, circle, polygon, path...) --&gt;</span>
+      &lt;<span class="kw">rect</span> x="0" y="0" width="120" height="40" .../&gt;
+      &lt;<span class="kw">text</span>&gt;Node Label&lt;/<span class="kw">text</span>&gt;
+    &lt;/<span class="kw">g</span>&gt;
+  &lt;/<span class="kw">g</span>&gt;
+&lt;/<span class="kw">svg</span>&gt;
+<span class="cmt">&lt;!-- D3 must be loaded for physics to work --&gt;</span>
+&lt;script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"&gt;&lt;/script&gt;</code></pre>
+
+      </div>
+    </main>
+  </div>
+</div>
+<script src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quick Start — Nessie Graph Explorer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600&family=Syne:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+
+  <header id="header">
+    <button id="menu-toggle" aria-label="Menu">☰</button>
+    <a class="header-logo" href="index.html">
+      <svg width="18" height="18" viewBox="0 0 22 22" fill="none">
+        <circle cx="11" cy="11" r="3" fill="#00d9ff"/>
+        <circle cx="4" cy="4" r="2" stroke="#00d9ff" stroke-width="1.2"/>
+        <circle cx="18" cy="4" r="2" stroke="#00d9ff" stroke-width="1.2"/>
+        <circle cx="4" cy="18" r="2" stroke="#3ddc84" stroke-width="1.2"/>
+        <circle cx="18" cy="18" r="2" stroke="#3ddc84" stroke-width="1.2"/>
+        <line x1="11" y1="8" x2="5.4" y2="5.4" stroke="#00d9ff" stroke-width="1" opacity=".5"/>
+        <line x1="11" y1="8" x2="16.6" y2="5.4" stroke="#00d9ff" stroke-width="1" opacity=".5"/>
+        <line x1="11" y1="14" x2="5.4" y2="16.6" stroke="#3ddc84" stroke-width="1" opacity=".5"/>
+        <line x1="11" y1="14" x2="16.6" y2="16.6" stroke="#3ddc84" stroke-width="1" opacity=".5"/>
+      </svg>
+      <span class="header-logo-name">Nessie<em>Graph</em></span>
+    </a>
+    <span class="header-badge">Docs</span>
+    <span class="header-spacer"></span>
+    <nav class="header-links">
+      <a class="header-link" href="https://github.com/Nessie-org" target="_blank">
+        <svg viewBox="0 0 24 24" fill="currentColor" width="13" height="13"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>
+        GitHub
+      </a>
+    </nav>
+  </header>
+
+  <div id="layout">
+    <nav id="sidebar">
+      <div class="nav-section">
+        <div class="nav-section-label">Getting Started</div>
+        <a class="nav-item" href="index.html"><span class="nav-icon">⬡</span> Overview</a>
+        <a class="nav-item active" href="quickstart.html"><span class="nav-icon">▶</span> Quick Start</a>
+        <a class="nav-item" href="cli.html"><span class="nav-icon">$</span> CLI Reference</a>
+      </div>
+      <div class="nav-divider"></div>
+      <div class="nav-section">
+        <div class="nav-section-label">Architecture</div>
+        <a class="nav-item" href="architecture.html"><span class="nav-icon">◈</span> System Architecture</a>
+        <a class="nav-item" href="actions.html"><span class="nav-icon">→</span> Actions</a>
+      </div>
+      <div class="nav-divider"></div>
+      <div class="nav-section">
+        <div class="nav-section-label">Plugin Development</div>
+        <a class="nav-item" href="plugins.html"><span class="nav-icon">⬡</span> Plugin Overview</a>
+        <a class="nav-item" href="create-visualizer.html"><span class="nav-icon">◐</span> Create a Visualizer</a>
+        <a class="nav-item" href="create-datasource.html"><span class="nav-icon">⊞</span> Create a Datasource</a>
+      </div>
+      <div class="nav-divider"></div>
+      <div class="nav-section">
+        <div class="nav-section-label">Reference</div>
+        <a class="nav-item" href="api-reference.html"><span class="nav-icon">◎</span> API Reference</a>
+      </div>
+      <div class="nav-divider"></div>
+      <div class="nav-section">
+        <div class="nav-section-label">Repositories</div>
+        <a class="nav-item" href="https://github.com/Nessie-org/nessie-api" target="_blank"><span class="nav-icon">↗</span> nessie-api</a>
+        <a class="nav-item" href="https://github.com/Nessie-org/Nessie" target="_blank"><span class="nav-icon">↗</span> nessie-platform</a>
+        <a class="nav-item" href="https://github.com/Nessie-org" target="_blank"><span class="nav-icon">↗</span> All Repos</a>
+      </div>
+    </nav>
+
+    <main id="content">
+      <div class="page">
+        <h1>Quick Start</h1>
+
+        <div class="callout">
+          <div class="callout-title">Prerequisites</div>
+          Make sure you have <strong>Node.js 18+</strong>, <strong>Python 3.10+</strong>, and <strong>Git</strong> installed before continuing.
+        </div>
+
+        <h2>1. Install the Nessie CLI</h2>
+        <p>The Nessie CLI is an npm package that handles project scaffolding, plugin management, and server startup.</p>
+        <span class="cmd">npm install -g @nessie-org/cli</span>
+        <p>Verify the installation:</p>
+        <span class="cmd">nessie help</span>
+
+        <h2>2. Create a New Project</h2>
+        <p>Run <code>nessie setup</code> to scaffold a new Nessie project. This will create the project directory structure, initialize a Python virtual environment, clone the core packages, and let you select which official plugins to install.</p>
+        <span class="cmd">nessie setup my-graph-project</span>
+
+        <p>You'll be presented with an interactive plugin selector (all enabled by default). Press <kbd>Enter</kbd> to accept all, or use arrow keys and space to toggle individual plugins.</p>
+
+        <p>The resulting project structure looks like this:</p>
+        <pre><code>my-graph-project/
+├── .nessie/
+│   └── meta.json          <span class="cmt"># project metadata</span>
+├── .venv/                 <span class="cmt"># Python virtual environment</span>
+├── core/
+│   ├── nessie-api/        <span class="cmt"># shared models</span>
+│   └── nessie-platform/   <span class="cmt"># plugin manager & context</span>
+├── nessie_plugins/        <span class="cmt"># official plugins (cloned + installed)</span>
+├── my_plugins/            <span class="cmt"># your custom plugins go here</span>
+└── .gitignore</code></pre>
+
+        <h2>3. Start a Web Server</h2>
+        <p>Nessie ships with both Flask and Django web server implementations. Run <code>nessie start</code> from inside your project directory:</p>
+        <span class="cmd">cd my-graph-project &amp;&amp; nessie start</span>
+        <p>If you don't pass a server name, an interactive selector shows available options. To skip the prompt:</p>
+        <span class="cmd">nessie start flask</span>
+        <p>The server will start (default port <strong>8000</strong> for Flask). Open <a href="http://localhost:8000" target="_blank">http://localhost:8000</a> in your browser.</p>
+
+        <div class="callout green">
+          <div class="callout-title">Success!</div>
+          You should see the Nessie Graph Explorer UI. It will be empty until you load a graph via a datasource plugin.
+        </div>
+
+        <h2>4. Load Your First Graph</h2>
+        <p>In the UI, click the <strong>+</strong> button in the workspace tab bar to open the datasource picker. Select a datasource plugin that matches your data:</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Plugin</th><th>Setup Required</th><th>What it loads</th></tr></thead>
+            <tbody>
+              <tr><td><code>SQLite Relational DB</code></td><td>Database file path, Is Directed flag</td><td>Tables → nodes, FK constraints → edges</td></tr>
+              <tr><td><code>NPM Package Dependencies</code></td><td>Package Name (e.g. <code>express</code>)</td><td>npm dependency tree as a directed graph</td></tr>
+              <tr><td><code>Python sourcing plugin</code></td><td>Python file path</td><td>Python AST (classes, functions, calls) as a graph</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>5. Try the Console</h2>
+        <p>At the bottom of the screen is the console panel. It accepts Nessie CLI commands. Try these after loading a graph:</p>
+
+        <div class="tabs">
+          <div class="tab-bar">
+            <button class="tab-btn active" data-tab="filter">Filter</button>
+            <button class="tab-btn" data-tab="search">Search</button>
+            <button class="tab-btn" data-tab="edit">Edit</button>
+          </div>
+          <div class="tab-panel active" data-panel="filter">
+            <pre><code><span class="cmt"># Keep only nodes where _table == "employees"</span>
+filter `$_table == "employees"`;
+
+<span class="cmt"># Chain multiple conditions</span>
+filter `$_table == "employees" &amp;&amp; $salary > 50000`;</code></pre>
+          </div>
+          <div class="tab-panel" data-panel="search">
+            <pre><code><span class="cmt"># Search all node attributes for a string</span>
+search "engineering";</code></pre>
+          </div>
+          <div class="tab-panel" data-panel="edit">
+            <pre><code><span class="cmt"># Create a node</span>
+create node --id 1 --property name = Alice --property role = Engineer;
+
+<span class="cmt"># Create an edge between two nodes</span>
+create edge 1 2 --id e1 --property type = manages;
+
+<span class="cmt"># Edit a node property</span>
+edit node --id 1 --ch_prop role = Lead;
+
+<span class="cmt"># Delete a node</span>
+delete node --id 1;</code></pre>
+          </div>
+        </div>
+
+        <h2>What's Next?</h2>
+        <div class="card-grid">
+          <a class="card" href="architecture.html">
+            <div class="card-icon">◈</div>
+            <div class="card-title">Architecture</div>
+            <div class="card-desc">Understand how the platform works under the hood.</div>
+          </a>
+          <a class="card" href="create-datasource.html">
+            <div class="card-icon">⊞</div>
+            <div class="card-title">Build a Datasource</div>
+            <div class="card-desc">Connect your own data source to Nessie.</div>
+          </a>
+          <a class="card" href="create-visualizer.html">
+            <div class="card-icon">◐</div>
+            <div class="card-title">Build a Visualizer</div>
+            <div class="card-desc">Create a custom graph rendering plugin.</div>
+          </a>
+        </div>
+
+      </div>
+    </main>
+  </div>
+</div>
+<script src="js/main.js"></script>
+</body>
+</html>

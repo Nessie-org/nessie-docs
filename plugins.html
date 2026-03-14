@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plugins — Nessie Graph Explorer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;600&family=Syne:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+
+  <header id="header">
+    <button id="menu-toggle" aria-label="Menu">☰</button>
+    <a class="header-logo" href="index.html">
+      <svg width="18" height="18" viewBox="0 0 22 22" fill="none">
+        <circle cx="11" cy="11" r="3" fill="#00d9ff"/>
+        <circle cx="4" cy="4" r="2" stroke="#00d9ff" stroke-width="1.2"/>
+        <circle cx="18" cy="4" r="2" stroke="#00d9ff" stroke-width="1.2"/>
+        <circle cx="4" cy="18" r="2" stroke="#3ddc84" stroke-width="1.2"/>
+        <circle cx="18" cy="18" r="2" stroke="#3ddc84" stroke-width="1.2"/>
+        <line x1="11" y1="8" x2="5.4" y2="5.4" stroke="#00d9ff" stroke-width="1" opacity=".5"/>
+        <line x1="11" y1="8" x2="16.6" y2="5.4" stroke="#00d9ff" stroke-width="1" opacity=".5"/>
+        <line x1="11" y1="14" x2="5.4" y2="16.6" stroke="#3ddc84" stroke-width="1" opacity=".5"/>
+        <line x1="11" y1="14" x2="16.6" y2="16.6" stroke="#3ddc84" stroke-width="1" opacity=".5"/>
+      </svg>
+      <span class="header-logo-name">Nessie<em>Graph</em></span>
+    </a>
+    <span class="header-badge">Docs</span>
+    <span class="header-spacer"></span>
+    <nav class="header-links">
+      <a class="header-link" href="https://github.com/Nessie-org" target="_blank">GitHub</a>
+    </nav>
+  </header>
+
+  <div id="layout">
+    <nav id="sidebar">
+      <div class="nav-section">
+        <div class="nav-section-label">Getting Started</div>
+        <a class="nav-item" href="index.html"><span class="nav-icon">⬡</span> Overview</a>
+        <a class="nav-item" href="quickstart.html"><span class="nav-icon">▶</span> Quick Start</a>
+        <a class="nav-item" href="cli.html"><span class="nav-icon">$</span> CLI Reference</a>
+      </div>
+      <div class="nav-divider"></div>
+      <div class="nav-section">
+        <div class="nav-section-label">Architecture</div>
+        <a class="nav-item" href="architecture.html"><span class="nav-icon">◈</span> System Architecture</a>
+        <a class="nav-item" href="actions.html"><span class="nav-icon">→</span> Actions</a>
+      </div>
+      <div class="nav-divider"></div>
+      <div class="nav-section">
+        <div class="nav-section-label">Plugin Development</div>
+        <a class="nav-item active" href="plugins.html"><span class="nav-icon">⬡</span> Plugin Overview</a>
+        <a class="nav-item" href="create-visualizer.html"><span class="nav-icon">◐</span> Create a Visualizer</a>
+        <a class="nav-item" href="create-datasource.html"><span class="nav-icon">⊞</span> Create a Datasource</a>
+      </div>
+      <div class="nav-divider"></div>
+      <div class="nav-section">
+        <div class="nav-section-label">Reference</div>
+        <a class="nav-item" href="api-reference.html"><span class="nav-icon">◎</span> API Reference</a>
+      </div>
+      <div class="nav-divider"></div>
+      <div class="nav-section">
+        <div class="nav-section-label">Repositories</div>
+        <a class="nav-item" href="https://github.com/Nessie-org/nessie-api" target="_blank"><span class="nav-icon">↗</span> nessie-api</a>
+        <a class="nav-item" href="https://github.com/Nessie-org/Nessie" target="_blank"><span class="nav-icon">↗</span> nessie-platform</a>
+        <a class="nav-item" href="https://github.com/Nessie-org" target="_blank"><span class="nav-icon">↗</span> All Repos</a>
+      </div>
+    </nav>
+
+    <main id="content">
+      <div class="page">
+        <h1>Plugin Overview</h1>
+
+        <p>A Nessie plugin is a Python function decorated with <code>@plugin("Name")</code> that returns a dictionary describing which actions it handles, which actions it requires from other plugins, and what setup data it needs from the user.</p>
+
+        <h2>Plugin Anatomy</h2>
+        <pre><code><span class="kw">from</span> nessie_api.models <span class="kw">import</span> <span class="cls">Action</span>, <span class="cls">Graph</span>, plugin, <span class="cls">SetupRequirementType</span>
+<span class="kw">from</span> nessie_api.protocols <span class="kw">import</span> <span class="cls">Context</span>
+
+<span class="cmt"># 1. Define handler functions</span>
+<span class="kw">def</span> <span class="fn">my_handler</span>(action: <span class="cls">Action</span>, context: <span class="cls">Context</span>) -> <span class="cls">Graph</span>:
+    path = action.payload[<span class="str">"File Path"</span>]
+    <span class="cmt"># ... load data, build Graph, return it</span>
+    <span class="kw">return</span> graph
+
+<span class="cmt"># 2. Register the plugin using the @plugin decorator</span>
+<span class="dec">@plugin</span>(<span class="str">"My Plugin Name"</span>)
+<span class="kw">def</span> <span class="fn">my_plugin</span>():
+    <span class="kw">return</span> {
+        <span class="str">"handlers"</span>: {
+            <span class="str">"load_graph"</span>: my_handler,     <span class="cmt"># action → function</span>
+        },
+        <span class="str">"requires"</span>: [                     <span class="cmt"># other actions this plugin needs</span>
+            <span class="str">"filter_graph"</span>,
+        ],
+        <span class="str">"setup_requires"</span>: {              <span class="cmt"># user-facing setup fields</span>
+            <span class="str">"File Path"</span>: <span class="cls">SetupRequirementType</span>.STRING,
+            <span class="str">"Is Directed"</span>: <span class="cls">SetupRequirementType</span>.BOOLEAN,
+        },
+    }</code></pre>
+
+        <h2>Plugin Registration (pyproject.toml)</h2>
+        <p>For the platform to auto-discover your plugin, declare it as an entry point in <code>pyproject.toml</code>:</p>
+        <pre><code>[project.entry-points."nessie_plugins"]
+my_plugin = <span class="str">"my_package.module:my_plugin"</span></code></pre>
+        <p>After pip-installing your package (even with <code>pip install -e .</code>), the platform will discover and load it automatically.</p>
+
+        <h2>SetupRequirementType Values</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Value</th><th>UI Input</th><th>Python type</th></tr></thead>
+            <tbody>
+              <tr><td><code>SetupRequirementType.STRING</code></td><td>Text input</td><td><code>str</code></td></tr>
+              <tr><td><code>SetupRequirementType.BOOLEAN</code></td><td>Checkbox</td><td><code>bool</code></td></tr>
+              <tr><td><code>SetupRequirementType.NUMBER</code></td><td>Number input</td><td><code>float</code></td></tr>
+              <tr><td><code>SetupRequirementType.FILE</code></td><td>File picker</td><td><code>str</code> (path)</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h2>Official Plugins</h2>
+
+        <h3>Datasource Plugins</h3>
+        <p>Datasource plugins handle the <code>load_graph</code> action and convert an external data source into a Nessie <code>Graph</code>.</p>
+
+        <div class="plugin-item">
+          <div class="plugin-icon">⊞</div>
+          <div class="plugin-info">
+            <div class="plugin-name">SQLite Relational DB <span class="badge badge-green" style="margin-left:6px">stable</span></div>
+            <div class="plugin-desc">Converts a SQLite database into a graph: one node per row, one edge per foreign-key reference. Supports both directed and undirected graphs. Handles composite primary keys.</div>
+            <div class="action-meta">
+              <div class="action-meta-item">Setup: <span><code>Database Path</code> (string), <code>Is Directed</code> (boolean)</span></div>
+              <div class="action-meta-item">Repo: <span><a href="https://github.com/Nessie-org/nessie-relationaldb-datasource-plugin" target="_blank">nessie-relationaldb-datasource-plugin</a></span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="plugin-item">
+          <div class="plugin-icon">📦</div>
+          <div class="plugin-info">
+            <div class="plugin-name">NPM Package Dependencies <span class="badge badge-green" style="margin-left:6px">stable</span></div>
+            <div class="plugin-desc">Crawls the npm registry concurrently (up to 500 packages, 30 parallel workers) and builds a directed dependency graph with version, description, and license attributes on each node.</div>
+            <div class="action-meta">
+              <div class="action-meta-item">Setup: <span><code>Package Name</code> (string, e.g. <code>express</code>)</span></div>
+              <div class="action-meta-item">Repo: <span><a href="https://github.com/Nessie-org/nessie-npm-dependencies-plugin" target="_blank">nessie-npm-dependencies-plugin</a></span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="plugin-item">
+          <div class="plugin-icon">🐍</div>
+          <div class="plugin-info">
+            <div class="plugin-name">Python AST Sourcing <span class="badge badge-amber" style="margin-left:6px">alpha</span></div>
+            <div class="plugin-desc">Parses a Python source file using the AST and builds a graph of modules, classes, functions, and call relationships.</div>
+            <div class="action-meta">
+              <div class="action-meta-item">Setup: <span><code>Python file path</code> (string)</span></div>
+              <div class="action-meta-item">Repo: <span><a href="https://github.com/Nessie-org/nessie-python-datasource-plugin" target="_blank">nessie-python-datasource-plugin</a></span></div>
+            </div>
+          </div>
+        </div>
+
+        <h3>Visualizer Plugins</h3>
+        <p>Visualizer plugins handle the <code>visualise_graph</code> action. They receive a <code>Graph</code> and return an HTML string containing SVG nodes and edges. The web UI injects this HTML and then runs a D3 physics simulation on top.</p>
+
+        <div class="plugin-item">
+          <div class="plugin-icon">◯</div>
+          <div class="plugin-info">
+            <div class="plugin-name">Visualiser Simple <span class="badge badge-green" style="margin-left:6px">stable</span></div>
+            <div class="plugin-desc">Renders each node as a labeled circle. Minimal and fast. Good for large graphs. Edges are lines with optional arrowheads for directed graphs.</div>
+            <div class="action-meta">
+              <div class="action-meta-item">Actions: <span><code>visualise_graph</code></span></div>
+              <div class="action-meta-item">Repo: <span><a href="https://github.com/Nessie-org/nessie-simple-visualizer-plugin" target="_blank">nessie-simple-visualizer-plugin</a></span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="plugin-item">
+          <div class="plugin-icon">⊞</div>
+          <div class="plugin-info">
+            <div class="plugin-name">Visualiser Block <span class="badge badge-green" style="margin-left:6px">stable</span></div>
+            <div class="plugin-desc">Renders each node as a card (block) showing the node ID in a header row and all attribute key-value pairs below. Best for attribute-rich graphs like database schemas.</div>
+            <div class="action-meta">
+              <div class="action-meta-item">Actions: <span><code>visualise_graph</code></span></div>
+              <div class="action-meta-item">Repo: <span><a href="https://github.com/Nessie-org/neisse-graph-visualiser-block" target="_blank">neisse-graph-visualiser-block</a></span></div>
+            </div>
+          </div>
+        </div>
+
+        <h3>Manipulation Plugins</h3>
+
+        <div class="plugin-item">
+          <div class="plugin-icon">⚗</div>
+          <div class="plugin-info">
+            <div class="plugin-name">GraphManipulationPlugin <span class="badge badge-green" style="margin-left:6px">stable</span></div>
+            <div class="plugin-desc">Handles <code>filter_graph</code>. Applies a list of <code>FilterExpression</code> objects against node attributes, then optionally applies a free-text search. Returns a subgraph of matching nodes and their connecting edges.</div>
+            <div class="action-meta">
+              <div class="action-meta-item">Actions: <span><code>filter_graph</code></span></div>
+              <div class="action-meta-item">Repo: <span><a href="https://github.com/Nessie-org/nessie-graph-manipulation-plugin" target="_blank">nessie-graph-manipulation-plugin</a></span></div>
+            </div>
+          </div>
+        </div>
+
+        <h3>UI Plugin</h3>
+
+        <div class="plugin-item">
+          <div class="plugin-icon">🌐</div>
+          <div class="plugin-info">
+            <div class="plugin-name">Nessie Web <span class="badge badge-green" style="margin-left:6px">stable</span></div>
+            <div class="plugin-desc">Handles the <code>render</code> action. Reads all workspace state from <code>Context</code>, inlines CSS and JS assets, calls the active visualizer for each workspace, and renders the full Jinja2 HTML template. No asset server needed — everything is inlined.</div>
+            <div class="action-meta">
+              <div class="action-meta-item">Actions: <span><code>render</code></span></div>
+              <div class="action-meta-item">Repo: <span><a href="https://github.com/Nessie-org/nessie-web" target="_blank">nessie-web</a></span></div>
+            </div>
+          </div>
+        </div>
+
+        <hr class="sep">
+
+        <div class="card-grid">
+          <a class="card" href="create-visualizer.html">
+            <div class="card-icon">◐</div>
+            <div class="card-title">Create a Visualizer Plugin</div>
+            <div class="card-desc">Step-by-step guide to building a custom graph visualizer.</div>
+          </a>
+          <a class="card" href="create-datasource.html">
+            <div class="card-icon">⊞</div>
+            <div class="card-title">Create a Datasource Plugin</div>
+            <div class="card-desc">Connect your data to Nessie with a custom datasource plugin.</div>
+          </a>
+        </div>
+
+      </div>
+    </main>
+  </div>
+</div>
+<script src="js/main.js"></script>
+</body>
+</html>
